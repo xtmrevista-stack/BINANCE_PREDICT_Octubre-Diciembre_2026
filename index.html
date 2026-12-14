@@ -8,18 +8,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#e9eaee;color:#1e2329;
        font-family:"Segoe UI",Inter,Arial,sans-serif;padding:10px}
-  .telefono{max-width:1500px;margin:0 auto;background:#f7f7fa;border-radius:24px;
+  .telefono{max-width:860px;margin:0 auto;background:#f7f7fa;border-radius:24px;
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
-  /* En PC: gráfica a la izquierda y barra lateral de apuestas a la derecha,
-     todo visible sin bajar ni subir con el mouse */
-  @media(min-width:1000px){
-    .telefono{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);
-              gap:8px 34px;align-items:start}
-    .lateral{border-left:2px solid #e2e4ea;padding-left:30px;
-             max-height:calc(100vh - 56px);overflow-y:auto;scrollbar-width:thin}
-    canvas{height:300px}
-  }
+  /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
+  .telefono{transform-origin:top center}
+  body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
   .predict{font-size:clamp(38px,6vw,62px);font-weight:900;color:#4b3df5;
@@ -42,7 +36,7 @@
   .verde{color:#0a9d6c}.rojo{color:#e5484d}
   .cuenta{color:#e5484d;text-align:right}
   .cuenta .valor{color:#e5484d}
-  canvas{width:100%;height:260px;display:block;margin-top:10px}
+  canvas{width:100%;height:210px;display:block;margin-top:10px}
   .pastillas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
              margin:8px 0 12px;font-size:clamp(17px,2.6vw,25px);color:#555}
   .pastilla{padding:10px 22px;border-radius:99px;background:#fff}
@@ -298,7 +292,22 @@ function liquidarPosiciones(precioFinal, finCerrada){
       cambio = true;
     }
   });
-  if(cambio){ guardarSimulador(); pintarPosiciones(); }
+  if(cambio){ guardarSimulador(); pintarPosiciones();
+let ultimoAlto = 0;
+function ajustarPantalla(){
+  const caja = document.querySelector(".telefono");
+  if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
+  caja.style.transform = "none";
+  ultimoAlto = caja.offsetHeight;
+  const alto = caja.offsetHeight, ancho = caja.offsetWidth;
+  const escala = Math.min(1, (window.innerHeight-16)/alto,
+                             (window.innerWidth-16)/ancho);
+  caja.style.transform = "scale(" + escala + ")";
+  document.body.style.height = (alto*escala + 20) + "px";
+}
+window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
+setTimeout(ajustarPantalla, 300);
+setInterval(ajustarPantalla, 5000); }
 }
 
 async function traer(ruta){
@@ -477,15 +486,60 @@ document.getElementById("boton").onclick = () => {
   saldo -= monto;
   posiciones.push({fin: finRonda, opcion: seleccion, monto, cuota,
                    ganar: monto/cuota, inicial: precioInicial, estado: "En juego"});
-  guardarSimulador(); pintarPosiciones(); pintar();
+  guardarSimulador(); pintarPosiciones();
+let ultimoAlto = 0;
+function ajustarPantalla(){
+  const caja = document.querySelector(".telefono");
+  if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
+  caja.style.transform = "none";
+  ultimoAlto = caja.offsetHeight;
+  const alto = caja.offsetHeight, ancho = caja.offsetWidth;
+  const escala = Math.min(1, (window.innerHeight-16)/alto,
+                             (window.innerWidth-16)/ancho);
+  caja.style.transform = "scale(" + escala + ")";
+  document.body.style.height = (alto*escala + 20) + "px";
+}
+window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
+setTimeout(ajustarPantalla, 300);
+setInterval(ajustarPantalla, 5000); pintar();
 };
 document.getElementById("reiniciar").onclick = () => {
   saldo = 100; posiciones = [];
-  guardarSimulador(); pintarPosiciones(); pintar();
+  guardarSimulador(); pintarPosiciones();
+let ultimoAlto = 0;
+function ajustarPantalla(){
+  const caja = document.querySelector(".telefono");
+  if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
+  caja.style.transform = "none";
+  ultimoAlto = caja.offsetHeight;
+  const alto = caja.offsetHeight, ancho = caja.offsetWidth;
+  const escala = Math.min(1, (window.innerHeight-16)/alto,
+                             (window.innerWidth-16)/ancho);
+  caja.style.transform = "scale(" + escala + ")";
+  document.body.style.height = (alto*escala + 20) + "px";
+}
+window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
+setTimeout(ajustarPantalla, 300);
+setInterval(ajustarPantalla, 5000); pintar();
 };
 document.getElementById("pantalla").onclick = () =>
   document.documentElement.requestFullscreen?.();
 pintarPosiciones();
+let ultimoAlto = 0;
+function ajustarPantalla(){
+  const caja = document.querySelector(".telefono");
+  if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
+  caja.style.transform = "none";
+  ultimoAlto = caja.offsetHeight;
+  const alto = caja.offsetHeight, ancho = caja.offsetWidth;
+  const escala = Math.min(1, (window.innerHeight-16)/alto,
+                             (window.innerWidth-16)/ancho);
+  caja.style.transform = "scale(" + escala + ")";
+  document.body.style.height = (alto*escala + 20) + "px";
+}
+window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
+setTimeout(ajustarPantalla, 300);
+setInterval(ajustarPantalla, 5000);
 
 sincronizarReloj();
 actualizarRonda().catch(()=>{});
