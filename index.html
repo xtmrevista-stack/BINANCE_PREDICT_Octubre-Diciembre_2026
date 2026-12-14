@@ -59,10 +59,24 @@
   .monto .cero{font-size:34px;color:#222;margin:10px 0 18px}
   .montos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
   .montos span{background:#f1f2f5;border-radius:12px;padding:14px 4px;
-               font-size:clamp(18px,2.8vw,27px)}
+               font-size:clamp(18px,2.8vw,27px);cursor:pointer}
+  .montos span.sel{background:#1e2329;color:#fff}
+  .monto input{font-size:34px;border:0;outline:0;width:180px;color:#222;
+               font-variant-numeric:tabular-nums;background:transparent}
+  .ganar{color:#0a9d6c;font-weight:800;font-size:clamp(26px,4vw,42px);
+         font-variant-numeric:tabular-nums;text-align:right}
+  .ganancia{color:#0a9d6c;font-size:clamp(16px,2.4vw,23px);text-align:right}
+  .cuota{margin-top:16px;color:#6b7280;font-size:17px;line-height:1.6}
+  .cuota input{width:84px;font-size:19px;padding:7px 10px;border:1.5px solid #cfd3dc;
+               border-radius:10px}
   .boton{width:100%;border:0;border-radius:16px;padding:22px;margin-top:22px;
          background:#0a9d6c;color:#fff;font-size:clamp(24px,3.6vw,36px);
-         font-weight:800;cursor:not-allowed;opacity:.92}
+         font-weight:800;cursor:pointer}
+  .boton:active{transform:scale(.995)}
+  .saldo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+         margin-top:18px;font-size:clamp(18px,2.8vw,26px)}
+  .saldo button{border:1.5px solid #cfd3dc;background:#fff;border-radius:10px;
+                padding:8px 16px;font-size:17px;cursor:pointer}
   .nota{color:#6b7280;font-size:16px;line-height:1.65;margin-top:22px}
   .historial{margin-top:26px}
   .historial h2{font-size:24px;margin-bottom:12px}
@@ -139,11 +153,39 @@
 
   <section class="monto">
     <div class="fila"><span>Monto de USDT</span><span>Ganar</span></div>
-    <div class="cero">0</div>
-    <div class="montos"><span>$1</span><span>$5</span><span>$10</span><span>$50</span></div>
+    <div class="fila" style="align-items:start">
+      <input id="monto" type="number" min="0" step="0.01" value="1">
+      <div>
+        <div class="ganar" id="ganar">—</div>
+        <div class="ganancia" id="ganancia">—</div>
+      </div>
+    </div>
+    <div class="montos" id="montos">
+      <span data-monto="1" class="sel">$1</span><span data-monto="5">$5</span>
+      <span data-monto="10">$10</span><span data-monto="50">$50</span>
+    </div>
+    <div class="cuota">
+      Porcentajes estimados por el simulador según la distancia al precio inicial
+      y el tiempo que falta. Si quieres el cálculo exacto de tu celular, escribe aquí
+      el Up % que ves en Binance y el Ganar se ajusta a ese número:
+      <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %">
+      <span id="fuenteCuota"></span>
+    </div>
   </section>
 
-  <button class="boton" id="boton" disabled>Comprar Down · opera en tu celular</button>
+  <button class="boton" id="boton">Simular compra Down</button>
+  <div class="saldo">
+    <span>Saldo simulado: <b id="saldo">$100.00</b></span>
+    <button id="reiniciar">Reiniciar simulador</button>
+  </div>
+  <section class="historial">
+    <h2>Mis apuestas simuladas</h2>
+    <table>
+      <thead><tr><th>Vence</th><th>Opción</th><th>Monto</th><th>Cuota</th>
+      <th>Ganar</th><th>Estado</th></tr></thead>
+      <tbody id="posiciones"><tr><td colspan="6">Todavía ninguna. Elige Up o Down, pon el monto y toca Simular compra.</td></tr></tbody>
+    </table>
+  </section>
 
   <section class="historial">
     <h2>Resultados anteriores</h2>
@@ -159,7 +201,12 @@
     al servidor de Binance. El precio inicial de Predict puede diferir por unos dólares:
     Predict lo fija con su propio registro al abrir la ronda, y ese dato, las cuotas
     Up/Down en porcentaje, el libro de órdenes y tu saldo no salen en el espejo público.
-    Por eso aquí no se inventan porcentajes y el botón no compra: tú operas en tu celular.
+    Los botones Up y Down funcionan como <b>simulador de apuestas</b>: el porcentaje es
+    una estimación según la distancia al precio inicial y el tiempo que falta, y
+    Ganar = monto ÷ cuota. Ejemplo: $1 a Up 63% recibe $1.59 si gana, ganancia $0.59;
+    $1 a Down 36% recibe $2.78, ganancia $1.78. Si escribes el Up % de tu celular,
+    el cálculo usa ese número exacto. Nada de esto es dinero real ni compra nada:
+    tú operas en tu celular.
     <span id="sincronia"></span>
   </p>
 </main>
@@ -181,6 +228,63 @@ let desfase = 0;              // hora del servidor Binance menos hora de la PC
 let inicioRonda = 0, finRonda = 0, precioInicial = 0, precioActual = 0;
 let segundos = [];            // precios de cierre de cada segundo, últimos 120
 let seleccion = "Down";
+let saldo = Number(localStorage.getItem("predictSaldo") ?? 100);
+let posiciones = JSON.parse(localStorage.getItem("predictPosiciones") || "[]");
+let cuotaUp = 0.5, cuotaDown = 0.49;   // precio de cada opción, entre 0.01 y 0.98
+
+// Probabilidad estimada de que cierre arriba, según distancia y tiempo.
+// Es la lógica del simulador, no la cuota interna de Predict.
+function probabilidadUp(){
+  const manual = parseFloat(document.getElementById("upCelular").value);
+  if(manual >= 1 && manual <= 98) return {p: manual/100, manual:true};
+  const faltaSeg = Math.max(1, (finRonda - ahoraBinance())/1000);
+  // Volatilidad por segundo, medida con los últimos precios de cada segundo
+  let sigma = 0.000045;
+  if(segundos.length > 20){
+    const retornos = [];
+    for(let i=1;i<segundos.length;i++)
+      retornos.push(Math.log(segundos[i].precio/segundos[i-1].precio));
+    const media = retornos.reduce((a,b)=>a+b,0)/retornos.length;
+    const varianza = retornos.reduce((a,b)=>a+(b-media)**2,0)/retornos.length;
+    sigma = Math.min(0.00025, Math.max(0.000015, Math.sqrt(varianza)));
+  }
+  const z = Math.log(precioActual/precioInicial) / (sigma*Math.sqrt(faltaSeg));
+  // Función de distribución normal, aproximación estándar
+  const p = 0.5*(1 + Math.tanh(z*0.7978845608*(1+0.044715*z*z)));
+  return {p: Math.min(0.99, Math.max(0.01, p)), manual:false};
+}
+
+function guardarSimulador(){
+  localStorage.setItem("predictSaldo", saldo);
+  localStorage.setItem("predictPosiciones", JSON.stringify(posiciones));
+}
+function pintarPosiciones(){
+  document.getElementById("saldo").textContent = fmt(saldo);
+  const cuerpo = document.getElementById("posiciones");
+  if(!posiciones.length){
+    cuerpo.innerHTML = "<tr><td colspan='6'>Todavía ninguna. Elige Up o Down, " +
+      "pon el monto y toca Simular compra.</td></tr>";
+    return;
+  }
+  cuerpo.innerHTML = posiciones.slice().reverse().map(p =>
+    `<tr><td>${horaMX(p.fin)}</td><td><b>${p.opcion}</b></td><td>${fmt(p.monto)}</td>
+     <td>${Math.round(p.cuota*100)}%</td><td class="verde">${fmt(p.ganar)}</td>
+     <td>${p.estado}</td></tr>`).join("");
+}
+function liquidarPosiciones(precioFinal, finCerrada){
+  let cambio = false;
+  posiciones.forEach(p => {
+    if(p.estado === "En juego" && p.fin <= finCerrada){
+      const gano = p.opcion === "Up" ? precioFinal >= p.inicial
+                                     : precioFinal < p.inicial;
+      p.estado = gano ? "GANÓ +" + fmt(p.ganar - p.monto)
+                      : "PERDIÓ −" + fmt(p.monto);
+      if(gano) saldo += p.ganar;
+      cambio = true;
+    }
+  });
+  if(cambio){ guardarSimulador(); pintarPosiciones(); }
+}
 
 async function traer(ruta){
   const r = await fetch(API + ruta, {cache:"no-store"});
@@ -248,17 +352,31 @@ function pintar(){
   document.getElementById("pilla1").textContent = horaMX(finRonda);
   document.getElementById("pilla2").textContent = horaMX(finRonda + 300000);
   document.getElementById("pilla3").textContent = horaMX(finRonda + 600000);
-  document.getElementById("estadoUp").textContent =
-    sube ? "va ganando Up" : "va perdiendo Up";
-  document.getElementById("estadoDown").textContent =
-    sube ? "va perdiendo Down" : "va ganando Down";
-  document.getElementById("boton").textContent =
-    "Comprar " + seleccion + " · opera en tu celular";
+  // Cuotas del simulador: suman 99%, como en tu foto Up 63% + Down 36%
+  const {p, manual} = probabilidadUp();
+  cuotaUp = Math.min(0.98, Math.max(0.01, p - 0.005));
+  cuotaDown = Math.min(0.98, Math.max(0.01, 0.99 - cuotaUp));
+  document.getElementById("estadoUp").innerHTML =
+    Math.round(cuotaUp*100) + "%<br>" + (sube ? "va ganando Up" : "va perdiendo Up");
+  document.getElementById("estadoDown").innerHTML =
+    Math.round(cuotaDown*100) + "%<br>" + (sube ? "va perdiendo Down" : "va ganando Down");
+  document.getElementById("fuenteCuota").textContent = manual
+    ? "Usando el Up % de tu celular." : "Usando la estimación del simulador.";
+  // Ganar: monto dividido entre la cuota de la opción elegida
+  const monto = Math.max(0, parseFloat(document.getElementById("monto").value) || 0);
+  const cuota = seleccion === "Up" ? cuotaUp : cuotaDown;
+  const ganar = cuota > 0 ? monto/cuota : 0;
+  document.getElementById("ganar").textContent = fmt(ganar);
+  document.getElementById("ganancia").textContent =
+    "+" + fmt(ganar - monto) + " de ganancia si gana " + seleccion;
+  document.getElementById("boton").textContent = "Simular compra " + seleccion;
   dibujar();
 }
 
 async function actualizarRonda(){
   const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=14");
+  const cerrada = velas[velas.length-2];
+  if(cerrada) liquidarPosiciones(parseFloat(cerrada[4]), cerrada[6] + 1);
   const actual = velas[velas.length-1];
   inicioRonda = actual[0]; finRonda = actual[6] + 1;
   precioInicial = parseFloat(actual[1]);
@@ -322,8 +440,33 @@ document.getElementById("opDown").onclick = () => {
   document.getElementById("opUp").classList.remove("sel");
   pintar();
 };
+document.querySelectorAll("#montos span").forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll("#montos span").forEach(c => c.classList.remove("sel"));
+    chip.classList.add("sel");
+    document.getElementById("monto").value = chip.dataset.monto;
+    pintar();
+  };
+});
+document.getElementById("monto").oninput = pintar;
+document.getElementById("upCelular").oninput = pintar;
+document.getElementById("boton").onclick = () => {
+  const monto = Math.max(0, parseFloat(document.getElementById("monto").value) || 0);
+  if(!monto || !finRonda) return;
+  if(monto > saldo){ alert("No alcanza tu saldo simulado de " + fmt(saldo)); return; }
+  const cuota = seleccion === "Up" ? cuotaUp : cuotaDown;
+  saldo -= monto;
+  posiciones.push({fin: finRonda, opcion: seleccion, monto, cuota,
+                   ganar: monto/cuota, inicial: precioInicial, estado: "En juego"});
+  guardarSimulador(); pintarPosiciones(); pintar();
+};
+document.getElementById("reiniciar").onclick = () => {
+  saldo = 100; posiciones = [];
+  guardarSimulador(); pintarPosiciones(); pintar();
+};
 document.getElementById("pantalla").onclick = () =>
   document.documentElement.requestFullscreen?.();
+pintarPosiciones();
 
 sincronizarReloj();
 actualizarRonda().catch(()=>{});
