@@ -8,7 +8,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#e9eaee;color:#1e2329;
        font-family:"Segoe UI",Inter,Arial,sans-serif;padding:10px}
-  .telefono{max-width:860px;margin:0 auto;background:#f7f7fa;border-radius:24px;
+  .telefono{max-width:980px;margin:0 auto;background:#f7f7fa;border-radius:24px;
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
@@ -36,7 +36,7 @@
   .verde{color:#0a9d6c}.rojo{color:#e5484d}
   .cuenta{color:#e5484d;text-align:right}
   .cuenta .valor{color:#e5484d}
-  canvas{width:100%;height:210px;display:block;margin-top:10px}
+  canvas{width:100%;height:300px;display:block;margin-top:10px}
   .pastillas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
              margin:8px 0 12px;font-size:clamp(17px,2.6vw,25px);color:#555}
   .pastilla{padding:10px 22px;border-radius:99px;background:#fff}
@@ -135,29 +135,6 @@
     <span>Más ▾</span>
   </div>
 
-  <section class="historial">
-    <h2>Resultados anteriores</h2>
-    <table>
-      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th></tr></thead>
-      <tbody id="historial"><tr><td colspan="4">Cargando…</td></tr></tbody>
-    </table>
-  </section>
-
-  <p class="nota">
-    Imagen espejo para ver en tu PC, réplica visual de Binance Predict BTC Up or Down 5m.
-    Precio en vivo de Binance Spot BTC/USDT, segundo a segundo, con el reloj sincronizado
-    al servidor de Binance. El precio inicial de Predict puede diferir por unos dólares:
-    Predict lo fija con su propio registro al abrir la ronda, y ese dato, las cuotas
-    Up/Down en porcentaje, el libro de órdenes y tu saldo no salen en el espejo público.
-    Los botones Up y Down funcionan como <b>simulador de apuestas</b>: el porcentaje es
-    una estimación según la distancia al precio inicial y el tiempo que falta, y
-    Ganar = monto ÷ cuota, como en tus fotos: $1 a Up 32% marca Ganar +3.16 aprox.,
-    y $1 a Down 71% marca Ganar +1.47 aprox., porque la cuota exacta se mueve cada
-    segundo y el porcentaje se redondea. Si escribes el Up % de tu celular,
-    el cálculo usa ese número exacto. Nada de esto es dinero real ni compra nada:
-    tú operas en tu celular.
-    <span id="sincronia"></span>
-  </p>
 </div>
 <aside class="lateral">
   <div class="compra">
@@ -218,6 +195,29 @@
   </section>
 
 </aside>
+  <section class="historial">
+    <h2>Resultados anteriores</h2>
+    <table>
+      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th></tr></thead>
+      <tbody id="historial"><tr><td colspan="4">Cargando…</td></tr></tbody>
+    </table>
+  </section>
+
+  <p class="nota">
+    Imagen espejo para ver en tu PC, réplica visual de Binance Predict BTC Up or Down 5m.
+    Precio en vivo de Binance Spot BTC/USDT, segundo a segundo, con el reloj sincronizado
+    al servidor de Binance. El precio inicial de Predict puede diferir por unos dólares:
+    Predict lo fija con su propio registro al abrir la ronda, y ese dato, las cuotas
+    Up/Down en porcentaje, el libro de órdenes y tu saldo no salen en el espejo público.
+    Los botones Up y Down funcionan como <b>simulador de apuestas</b>: el porcentaje es
+    una estimación según la distancia al precio inicial y el tiempo que falta, y
+    Ganar = monto ÷ cuota, como en tus fotos: $1 a Up 32% marca Ganar +3.16 aprox.,
+    y $1 a Down 71% marca Ganar +1.47 aprox., porque la cuota exacta se mueve cada
+    segundo y el porcentaje se redondea. Si escribes el Up % de tu celular,
+    el cálculo usa ese número exacto. Nada de esto es dinero real ni compra nada:
+    tú operas en tu celular.
+    <span id="sincronia"></span>
+  </p>
 </main>
 <button class="pantalla" id="pantalla">Pantalla completa</button>
 
@@ -294,7 +294,7 @@ function liquidarPosiciones(precioFinal, finCerrada){
   });
   if(cambio){ guardarSimulador(); pintarPosiciones();
 let ultimoAlto = 0;
-function ajustarPantalla(){
+function ajustarPantalla(){ return;
   const caja = document.querySelector(".telefono");
   if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
   caja.style.transform = "none";
@@ -488,7 +488,7 @@ document.getElementById("boton").onclick = () => {
                    ganar: monto/cuota, inicial: precioInicial, estado: "En juego"});
   guardarSimulador(); pintarPosiciones();
 let ultimoAlto = 0;
-function ajustarPantalla(){
+function ajustarPantalla(){ return;
   const caja = document.querySelector(".telefono");
   if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
   caja.style.transform = "none";
@@ -507,7 +507,7 @@ document.getElementById("reiniciar").onclick = () => {
   saldo = 100; posiciones = [];
   guardarSimulador(); pintarPosiciones();
 let ultimoAlto = 0;
-function ajustarPantalla(){
+function ajustarPantalla(){ return;
   const caja = document.querySelector(".telefono");
   if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
   caja.style.transform = "none";
@@ -526,7 +526,7 @@ document.getElementById("pantalla").onclick = () =>
   document.documentElement.requestFullscreen?.();
 pintarPosiciones();
 let ultimoAlto = 0;
-function ajustarPantalla(){
+function ajustarPantalla(){ return;
   const caja = document.querySelector(".telefono");
   if(Math.abs(caja.offsetHeight - ultimoAlto) < 4 && ultimoAlto) return;
   caja.style.transform = "none";
