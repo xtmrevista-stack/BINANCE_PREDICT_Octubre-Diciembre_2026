@@ -12,7 +12,7 @@
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
-  .telefono{transform-origin:top center}
+  .telefono{transform-origin:top center;zoom:0.82}
   body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
@@ -198,8 +198,8 @@
   <section class="historial">
     <h2>Resultados anteriores</h2>
     <table>
-      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th></tr></thead>
-      <tbody id="historial"><tr><td colspan="4">Cargando…</td></tr></tbody>
+      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
+      <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
     </table>
   </section>
 
@@ -412,8 +412,10 @@ async function actualizarRonda(){
   const cerradas = velas.slice(0,-1).slice(-8).reverse();
   document.getElementById("historial").innerHTML = cerradas.map(v => {
     const e = parseFloat(v[1]), s = parseFloat(v[4]), ok = s >= e;
+    const dif = s - e;
     return `<tr><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
-      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}</b></td></tr>`;
+      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}</b></td>
+      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>`;
   }).join("");
   pintar();
 }
