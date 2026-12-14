@@ -173,6 +173,7 @@
     </div>
   </section>
 
+  <div class="cuota" id="porciones" style="text-align:center"></div>
   <button class="boton" id="boton">Simular compra Down</button>
   <div class="saldo">
     <span>Saldo simulado: <b id="saldo">$100.00</b></span>
@@ -203,8 +204,9 @@
     Up/Down en porcentaje, el libro de órdenes y tu saldo no salen en el espejo público.
     Los botones Up y Down funcionan como <b>simulador de apuestas</b>: el porcentaje es
     una estimación según la distancia al precio inicial y el tiempo que falta, y
-    Ganar = monto ÷ cuota. Ejemplo: $1 a Up 63% recibe $1.59 si gana, ganancia $0.59;
-    $1 a Down 36% recibe $2.78, ganancia $1.78. Si escribes el Up % de tu celular,
+    Ganar = monto ÷ cuota, como en tus fotos: $1 a Up 32% marca Ganar +3.16 aprox.,
+    y $1 a Down 71% marca Ganar +1.47 aprox., porque la cuota exacta se mueve cada
+    segundo y el porcentaje se redondea. Si escribes el Up % de tu celular,
     el cálculo usa ese número exacto. Nada de esto es dinero real ni compra nada:
     tú operas en tu celular.
     <span id="sincronia"></span>
@@ -366,9 +368,13 @@ function pintar(){
   const monto = Math.max(0, parseFloat(document.getElementById("monto").value) || 0);
   const cuota = seleccion === "Up" ? cuotaUp : cuotaDown;
   const ganar = cuota > 0 ? monto/cuota : 0;
-  document.getElementById("ganar").textContent = fmt(ganar);
+  document.getElementById("ganar").textContent = "+" + ganar.toFixed(2);
   document.getElementById("ganancia").textContent =
-    "+" + fmt(ganar - monto) + " de ganancia si gana " + seleccion;
+    "recibes " + fmt(ganar) + " en total, +" + fmt(ganar - monto) +
+    " de ganancia si gana " + seleccion;
+  document.getElementById("porciones").textContent =
+    "Automático | 10% · " + cuota.toFixed(2) + " USDT · " +
+    (ganar*0.9).toFixed(2) + " Porciones estimadas";
   document.getElementById("boton").textContent = "Simular compra " + seleccion;
   dibujar();
 }
