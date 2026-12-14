@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINANCE PREDICT_Octubre/∆\Diciembre_(2026) — BTC 5 minutos</title>
+<style>
+  :root{
+    --fondo:#0b0e11; --panel:#181a20; --panel2:#1e2329; --borde:#2b2f36;
+    --texto:#eaecef; --gris:#848e9c; --amarillo:#f0b90b;
+    --verde:#0ecb81; --rojo:#f6465d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--fondo); color:var(--texto);
+       font-family:"Segoe UI", Inter, Arial, sans-serif; padding:18px}
+  header{display:flex; justify-content:space-between; align-items:center;
+         gap:16px; flex-wrap:wrap; border-bottom:1px solid var(--borde);
+         padding-bottom:14px; margin-bottom:18px}
+  h1{font-size:clamp(20px,3vw,34px); letter-spacing:.5px}
+  h1 .amarillo{color:var(--amarillo)}
+  .sub{color:var(--gris); font-size:clamp(13px,1.6vw,18px); margin-top:4px}
+  button{background:var(--panel2); color:var(--texto); border:1px solid var(--borde);
+         border-radius:8px; padding:10px 16px; font-size:16px; cursor:pointer}
+  button:hover{border-color:var(--amarillo)}
+  .rejilla{display:grid; grid-template-columns:1.35fr 1fr; gap:18px}
+  @media (max-width:900px){.rejilla{grid-template-columns:1fr}}
+  .tarjeta{background:var(--panel); border:1px solid var(--borde);
+           border-radius:14px; padding:22px}
+  .etiqueta{color:var(--gris); font-size:15px; text-transform:uppercase;
+            letter-spacing:1.5px}
+  .precio{font-size:clamp(48px,7vw,92px); font-weight:800; line-height:1.05;
+          font-variant-numeric:tabular-nums}
+  .precio.verde{color:var(--verde)} .precio.rojo{color:var(--rojo)}
+  .fila{display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+        margin-top:16px}
+  .dato .valor{font-size:clamp(24px,3.4vw,40px); font-weight:700;
+               font-variant-numeric:tabular-nums}
+  .verde{color:var(--verde)} .rojo{color:var(--rojo)} .amarillo{color:var(--amarillo)}
+  .cuenta{font-size:clamp(56px,8vw,110px); font-weight:800; text-align:center;
+          font-variant-numeric:tabular-nums; line-height:1}
+  .cuenta.urgente{color:var(--rojo)}
+  .barra{height:16px; background:var(--panel2); border-radius:99px;
+         overflow:hidden; margin:18px 0 8px}
+  .barra div{height:100%; background:var(--amarillo); width:0%;
+             transition:width .25s linear}
+  .resultado{font-size:clamp(30px,4.5vw,54px); font-weight:800; text-align:center;
+             padding:16px; border-radius:12px; margin-top:14px}
+  .resultado.sube{background:rgba(14,203,129,.15); color:var(--verde);
+                  border:1px solid var(--verde)}
+  .resultado.baja{background:rgba(246,70,93,.15); color:var(--rojo);
+                  border:1px solid var(--rojo)}
+  canvas{width:100%; height:300px; display:block}
+  table{width:100%; border-collapse:collapse; font-size:clamp(14px,1.7vw,19px);
+        font-variant-numeric:tabular-nums}
+  th{color:var(--gris); text-align:left; padding:10px 8px;
+     border-bottom:1px solid var(--borde); font-weight:600}
+  td{padding:10px 8px; border-bottom:1px solid var(--borde)}
+  .pastilla{display:inline-block; padding:3px 12px; border-radius:99px;
+            font-weight:800; font-size:.85em}
+  .pastilla.sube{background:rgba(14,203,129,.18); color:var(--verde)}
+  .pastilla.baja{background:rgba(246,70,93,.18); color:var(--rojo)}
+  footer{color:var(--gris); margin-top:18px; font-size:14px; line-height:1.6}
+  .seccion{margin-top:18px}
+  h2{font-size:clamp(18px,2.4vw,26px); margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1><span class="amarillo">BINANCE PREDICT</span>_Octubre/∆\Diciembre_(2026)</h1>
+    <div class="sub">BTC/USDT · Predict de 5 minutos · Imagen espejo en vivo para tu PC</div>
+  </div>
+  <button id="pantalla">Pantalla completa</button>
+</header>
+
+<div class="rejilla">
+  <section class="tarjeta">
+    <div class="etiqueta">Precio actual BTC/USDT</div>
+    <div class="precio" id="precio">—</div>
+    <div class="fila">
+      <div class="dato">
+        <div class="etiqueta">Precio a superar · entrada</div>
+        <div class="valor" id="entrada">—</div>
+      </div>
+      <div class="dato">
+        <div class="etiqueta">Diferencia</div>
+        <div class="valor" id="diferencia">—</div>
+      </div>
+      <div class="dato">
+        <div class="etiqueta">Variación</div>
+        <div class="valor" id="variacion">—</div>
+      </div>
+    </div>
+    <div class="fila">
+      <div class="dato">
+        <div class="etiqueta">Máximo de estos 5 min</div>
+        <div class="valor" id="maximo">—</div>
+      </div>
+      <div class="dato">
+        <div class="etiqueta">Mínimo de estos 5 min</div>
+        <div class="valor" id="minimo">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <div class="etiqueta" style="text-align:center">Tiempo que falta para el cierre</div>
+    <div class="cuenta" id="cuenta">—:—</div>
+    <div class="barra"><div id="progreso"></div></div>
+    <div style="display:flex;justify-content:space-between;color:var(--gris)">
+      <span id="inicio">Inicio —</span><span id="fin">Cierre —</span>
+    </div>
+    <div class="resultado" id="resultado">Esperando datos…</div>
+    <div class="sub" style="text-align:center;margin-top:12px" id="reloj">Hora de México —</div>
+  </section>
+</div>
+
+<section class="tarjeta seccion">
+  <h2>Última hora · precio cada minuto y precio a superar</h2>
+  <canvas id="grafica" width="1400" height="300"></canvas>
+</section>
+
+<section class="tarjeta seccion">
+  <h2>Resultados anteriores · velas cerradas de 5 minutos</h2>
+  <table>
+    <thead><tr>
+      <th>Hora CDMX</th><th>Entrada</th><th>Salida</th>
+      <th>Diferencia</th><th>Resultado</th>
+    </tr></thead>
+    <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
+  </table>
+</section>
+
+<footer>
+  Espejo del mercado público de Binance Spot, BTC/USDT, velas de 5 minutos.
+  Precio a superar = apertura de la vela actual. Resultado parcial = precio actual contra esa apertura.
+  Esta página es solo para ver el mercado en tu PC. No entra a tu cuenta, no ve tus apuestas y no apuesta por ti:
+  tú operas desde tu celular, como siempre. Fuente: data-api.binance.vision. Se actualiza cada 2 segundos.
+</footer>
+
+<script>
+const API = "https://data-api.binance.vision/api/v3";
+const fmt = n => "$" + Number(n).toLocaleString("en-US",
+  {minimumFractionDigits:2, maximumFractionDigits:2});
+const horaMX = ts => new Date(ts).toLocaleTimeString("es-MX",
+  {timeZone:"America/Mexico_City", hour:"2-digit", minute:"2-digit", hour12:false});
+let cierreActual = null, aperturaActual = null, minutos = [];
+
+async function traer(ruta){
+  const r = await fetch(API + ruta, {cache:"no-store"});
+  if(!r.ok) throw new Error(ruta + " " + r.status);
+  return r.json();
+}
+
+function dibujar(){
+  const c = document.getElementById("grafica"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height, pad = 24;
+  ctx.clearRect(0,0,W,H);
+  if(minutos.length < 2 || !aperturaActual) return;
+  const precios = minutos.map(m => m.cierre).concat([aperturaActual]);
+  let min = Math.min(...precios), max = Math.max(...precios);
+  const margen = (max-min)*0.15 || 10; min -= margen; max += margen;
+  const x = i => pad + i*(W-2*pad)/(minutos.length-1);
+  const y = p => H-pad - (p-min)*(H-2*pad)/(max-min);
+  // Línea del precio a superar
+  ctx.strokeStyle = "#f0b90b"; ctx.setLineDash([8,7]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pad, y(aperturaActual));
+  ctx.lineTo(W-pad, y(aperturaActual)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#f0b90b"; ctx.font = "bold 20px Arial";
+  ctx.fillText("A superar " + fmt(aperturaActual), pad+6, y(aperturaActual)-10);
+  // Línea del precio
+  const ultimo = minutos[minutos.length-1].cierre;
+  ctx.strokeStyle = ultimo >= aperturaActual ? "#0ecb81" : "#f6465d";
+  ctx.lineWidth = 3.5; ctx.beginPath();
+  minutos.forEach((m,i) => i ? ctx.lineTo(x(i), y(m.cierre))
+                             : ctx.moveTo(x(i), y(m.cierre)));
+  ctx.stroke();
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.beginPath(); ctx.arc(x(minutos.length-1), y(ultimo), 7, 0, 7); ctx.fill();
+}
+
+async function actualizar(){
+  try{
+    const [velas5, velas1] = await Promise.all([
+      traer("/klines?symbol=BTCUSDT&interval=5m&limit=14"),
+      traer("/klines?symbol=BTCUSDT&interval=1m&limit=60")
+    ]);
+    const actual = velas5[velas5.length-1];
+    const inicio = actual[0], cierre = actual[6] + 1;
+    aperturaActual = parseFloat(actual[1]);
+    const precio = parseFloat(actual[4]);
+    cierreActual = cierre;
+    minutos = velas1.map(v => ({cierre: parseFloat(v[4])}));
+
+    const dif = precio - aperturaActual;
+    const sube = dif >= 0;
+    const elPrecio = document.getElementById("precio");
+    elPrecio.textContent = fmt(precio);
+    elPrecio.className = "precio " + (sube ? "verde" : "rojo");
+    document.getElementById("entrada").textContent = fmt(aperturaActual);
+    const elDif = document.getElementById("diferencia");
+    elDif.textContent = (dif >= 0 ? "+" : "−") + fmt(Math.abs(dif)).slice(0);
+    elDif.className = "valor " + (sube ? "verde" : "rojo");
+    const elVar = document.getElementById("variacion");
+    elVar.textContent = (dif >= 0 ? "+" : "") +
+      (dif/aperturaActual*100).toFixed(3) + "%";
+    elVar.className = "valor " + (sube ? "verde" : "rojo");
+    document.getElementById("maximo").textContent = fmt(actual[2]);
+    document.getElementById("minimo").textContent = fmt(actual[3]);
+    document.getElementById("inicio").textContent = "Inicio " + horaMX(inicio);
+    document.getElementById("fin").textContent = "Cierre " + horaMX(cierre);
+    const res = document.getElementById("resultado");
+    res.textContent = sube ? "▲ VA SUBIENDO" : "▼ VA BAJANDO";
+    res.className = "resultado " + (sube ? "sube" : "baja");
+
+    const cerradas = velas5.slice(0,-1).slice(-12).reverse();
+    document.getElementById("historial").innerHTML = cerradas.map(v => {
+      const e = parseFloat(v[1]), s = parseFloat(v[4]), d = s-e, ok = d >= 0;
+      return `<tr><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td>
+        <td>${fmt(e)}</td><td>${fmt(s)}</td>
+        <td class="${ok?'verde':'rojo'}">${d>=0?'+':'−'}${fmt(Math.abs(d))}</td>
+        <td><span class="pastilla ${ok?'sube':'baja'}">${ok?'SUBIO':'BAJO'}</span></td></tr>`;
+    }).join("");
+    dibujar();
+  }catch(error){
+    document.getElementById("resultado").textContent = "Sin conexión, reintentando…";
+  }
+}
+
+function reloj(){
+  const ahora = Date.now();
+  document.getElementById("reloj").textContent = "Hora de México " +
+    new Date(ahora).toLocaleTimeString("es-MX",
+      {timeZone:"America/Mexico_City", hour12:false});
+  if(!cierreActual) return;
+  const falta = Math.max(0, cierreActual - ahora);
+  const seg = Math.ceil(falta/1000);
+  const mm = String(Math.floor(seg/60)).padStart(2,"0");
+  const ss = String(seg%60).padStart(2,"0");
+  const el = document.getElementById("cuenta");
+  el.textContent = mm + ":" + ss;
+  el.className = "cuenta" + (seg <= 30 ? " urgente" : "");
+  document.getElementById("progreso").style.width =
+    Math.min(100, Math.max(0, (1 - falta/300000)*100)) + "%";
+  if(falta === 0) actualizar();
+}
+
+document.getElementById("pantalla").onclick = () =>
+  document.documentElement.requestFullscreen?.();
+
+actualizar();
+setInterval(actualizar, 2000);
+setInterval(reloj, 250);
+reloj();
+</script>
+</body>
+</html>
