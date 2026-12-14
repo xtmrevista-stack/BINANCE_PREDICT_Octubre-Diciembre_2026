@@ -12,7 +12,7 @@
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
-  .telefono{transform-origin:top center;zoom:0.82}
+  .telefono{transform-origin:top center;zoom:0.72}
   body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
@@ -82,6 +82,7 @@
                 padding:8px 16px;font-size:17px;cursor:pointer}
   .nota{color:#6b7280;font-size:14px;line-height:1.5;margin-top:12px}
   .historial{margin-top:14px}
+  .resultados,.nota{zoom:1.14}
   .historial h2{font-size:24px;margin-bottom:12px}
   table{width:100%;border-collapse:collapse;font-size:18px;
         font-variant-numeric:tabular-nums}
@@ -195,8 +196,8 @@
   </section>
 
 </aside>
-  <section class="historial">
-    <h2>Resultados anteriores</h2>
+  <section class="historial resultados">
+    <h2 id="tituloResultados">Resultados anteriores</h2>
     <table>
       <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
@@ -409,14 +410,18 @@ async function actualizarRonda(){
   inicioRonda = actual[0]; finRonda = actual[6] + 1;
   precioInicial = parseFloat(actual[1]);
   precioActual = parseFloat(actual[4]);
-  const cerradas = velas.slice(0,-1).slice(-8).reverse();
-  document.getElementById("historial").innerHTML = cerradas.map(v => {
+  const inicioHora = Math.floor(inicioRonda/3600000)*3600000;
+  const cerradas = velas.slice(0,-1).filter(v => v[0] >= inicioHora).reverse();
+  document.getElementById("tituloResultados").textContent =
+    "Resultados anteriores · hora " + horaMX(inicioHora) + " a " +
+    horaMX(inicioHora+3600000) + " · " + cerradas.length + " de 11";
+  document.getElementById("historial").innerHTML = cerradas.length ? cerradas.map(v => {
     const e = parseFloat(v[1]), s = parseFloat(v[4]), ok = s >= e;
     const dif = s - e;
     return `<tr><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}</b></td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>`;
-  }).join("");
+  }).join("") : "<tr><td colspan='5'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
   pintar();
 }
 
