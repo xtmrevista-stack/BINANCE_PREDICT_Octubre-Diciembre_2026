@@ -8,11 +8,11 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#e9eaee;color:#1e2329;
        font-family:"Segoe UI",Inter,Arial,sans-serif;padding:10px}
-  .telefono{max-width:980px;margin:0 auto;background:#f7f7fa;border-radius:24px;
+  .telefono{max-width:1600px;margin:0 auto;background:#f7f7fa;border-radius:24px;
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
-  .telefono{transform-origin:top center;zoom:0.72}
+  .telefono{transform-origin:top center;zoom:0.78}
   body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
@@ -82,7 +82,7 @@
                 padding:8px 16px;font-size:17px;cursor:pointer}
   .nota{color:#6b7280;font-size:14px;line-height:1.5;margin-top:12px}
   .historial{margin-top:14px}
-  .resultados,.nota{zoom:1.14}
+  .resultados,.nota{zoom:1}
   .historial h2{font-size:24px;margin-bottom:12px}
   table{width:100%;border-collapse:collapse;font-size:18px;
         font-variant-numeric:tabular-nums}
@@ -91,11 +91,16 @@
   .pantalla{position:fixed;right:18px;bottom:18px;border:0;border-radius:99px;
             padding:14px 20px;background:#1e2329;color:#fff;font-size:17px;
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+  @media(min-width:1000px){
+    .telefono{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
+    .derecha{border-left:2px solid #e2e4ea;padding-left:34px}
+  }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <main class="telefono">
+<div class="izquierda">
 <div class="principal">
   <div class="arriba">
     <div class="flecha">←</div>
@@ -183,6 +188,8 @@
 
   <div class="cuota" id="porciones" style="text-align:center"></div>
   <button class="boton" id="boton">Simular compra Down</button>
+</div>
+<div class="derecha">
   <div class="saldo">
     <span>Saldo simulado: <b id="saldo">$100.00</b></span>
     <button id="descargarExcel">⬇ Descargar Excel por hora</button>
@@ -221,6 +228,7 @@
     tú operas en tu celular.
     <span id="sincronia"></span>
   </p>
+</div>
 </main>
 <button class="pantalla" id="pantalla">Pantalla completa</button>
 
