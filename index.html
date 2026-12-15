@@ -403,7 +403,8 @@ async function actualizarRonda(){
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b></td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
-      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "");
+      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
+      (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
   }).join("") : "<tr><td colspan='5'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
   pintar();
 }
