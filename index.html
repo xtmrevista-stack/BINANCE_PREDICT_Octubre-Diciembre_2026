@@ -496,7 +496,7 @@ setInterval(ajustarPantalla, 5000); pintar();
 };
 async function descargarHora(cual){
   try{
-    const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=30");
+    const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=" + (cual===2 ? 300 : 30));
     const actual = velas[velas.length-1];
     const inicioHora = Math.floor(actual[0]/3600000)*3600000;
     const hoja = (lista, titulo) => {
@@ -518,25 +518,38 @@ async function descargarHora(cual){
           lista.length + " rondas. Neto " + (ultima-primera).toFixed(2) + " USDT."]);
       }
       const hojaX = XLSX.utils.aoa_to_sheet(filas);
+      const fondo = cual===0 ? "BDD7EE" : cual===1 ? "FCE4D6" : "000000";
+      const letra = cual===2 ? "FFFFFF" : "000000";
+      Object.keys(hojaX).forEach(k => {
+        if(k[0] === "!") return;
+        hojaX[k].s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
+                      font:{color:{rgb:letra}}};
+      });
       lista.forEach((v,i) => {
         const dif = parseFloat(v[4]) - parseFloat(v[1]);
         const color = dif > 0 ? "0A8F4D" : dif < 0 ? "D93025" : "666666";
+        const colorVivo = cual===2 ? (dif > 0 ? "00E676" : dif < 0 ? "FF5252" : "FFFFFF") : color;
         ["G","H","I"].forEach(col => {
           const celda = hojaX[col + (i+3)];
-          if(celda) celda.s = {font:{bold:true, color:{rgb:color}}};
+          if(celda) celda.s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
+                               font:{bold:true, color:{rgb:colorVivo}}};
         });
       });
       return hojaX;
     };
     const cerradas24 = velas.slice(0,-1).slice(-24);
-    const ultimaHora = cual === 0 ? cerradas24.slice(0,12) : cerradas24.slice(12);
-    const desde = ultimaHora[0][0], hasta = desde + 3600000;
+    const ultimaHora = cual === 2 ? velas.slice(-290)
+      : cual === 0 ? cerradas24.slice(0,12) : cerradas24.slice(12);
+    const desde = ultimaHora[0][0];
+    const hasta = cual === 2 ? ultimaHora[ultimaHora.length-1][0] + 300000 : desde + 3600000;
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro,
-      hoja(ultimaHora, "BTC Predict ultima hora " + horaMX(desde) + " a " + horaMX(hasta) + " CDMX"),
-      "Ultima hora");
+      hoja(ultimaHora, (cual===2 ? "BTC Predict ultimas 24 horas " : cual===0 ? "BTC Predict penultima hora " : "BTC Predict ultima hora ") +
+        new Date(desde).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}) + " " + horaMX(desde) + " a " +
+        new Date(hasta).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}) + " " + horaMX(hasta) + " CDMX"),
+      cual===2 ? "Ultimas 24 horas" : cual===0 ? "Penultima hora" : "Ultima hora");
     const fecha = new Date(desde).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
-    XLSX.writeFile(libro, "BTC_Predict_" + fecha + "_" + horaMX(desde).replace(":","") +
+    XLSX.writeFile(libro, "BTC_Predict_" + (cual===2 ? "24h_" : "") + fecha + "_" + horaMX(desde).replace(":","") +
       "-" + horaMX(hasta).replace(":","") + ".xlsx");
   }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
 }
