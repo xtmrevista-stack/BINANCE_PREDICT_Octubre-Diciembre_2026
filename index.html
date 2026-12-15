@@ -12,7 +12,7 @@
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
-  .telefono{transform-origin:top center;zoom:0.68}
+  .telefono{transform-origin:top center;zoom:0.64}
   body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
@@ -104,8 +104,8 @@
   .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
   tr.boton-excel td{padding:3px 6px}
   .excel-hora{width:100%;background:#217346;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;cursor:pointer}
-  .resultados table{font-size:22px} .resultados td{padding:5px 6px} .resultados th{padding:5px 6px}
-  .up-celular{font-size:16px;color:#555} .up-celular input{width:70px;font-size:16px}
+  .resultados table{font-size:20px} .resultados td{padding:4px 6px} .resultados th{padding:4px 6px}
+  .up-celular{font-size:15px;color:#555;white-space:nowrap} .fila-resultados h2{white-space:nowrap} .up-celular input{width:70px;font-size:16px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
@@ -198,7 +198,7 @@
   </div>
 
   <section class="historial resultados">
-    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular">Binance y el Ganar se ajusta a ese número: <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"><span id="fuenteCuota"></span></div></div>
+    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular">Binance y el Ganar se ajusta a ese número: <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"></div></div>
     <table>
       <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
@@ -371,8 +371,6 @@ function pintar(){
     Math.round(cuotaUp*100) + "%<br>" + (sube ? "va ganando Up" : "va perdiendo Up");
   document.getElementById("estadoDown").innerHTML =
     Math.round(cuotaDown*100) + "%<br>" + (sube ? "va perdiendo Down" : "va ganando Down");
-  document.getElementById("fuenteCuota").textContent = manual
-    ? "Usando el Up % de tu celular." : "Usando la estimación del simulador.";
   // Ganar: monto dividido entre la cuota de la opción elegida
   const monto = Math.max(0, parseFloat(document.getElementById("monto").value) || 0);
   const cuota = seleccion === "Up" ? cuotaUp : cuotaDown;
