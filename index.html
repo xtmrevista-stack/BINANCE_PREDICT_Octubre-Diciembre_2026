@@ -93,8 +93,11 @@
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
   @media(min-width:1000px){
     .telefono{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
-    .derecha{border-left:2px solid #e2e4ea;padding-left:34px}
+    .derecha{order:1;border-right:2px solid #e2e4ea;padding-right:34px}
+    .izquierda{order:2}
   }
+  #descargarExcel{background:#217346;color:#fff;border:0;border-radius:10px;
+                  padding:10px 18px;font-weight:800;cursor:pointer}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -177,17 +180,8 @@
       <span data-monto="1" class="sel">$1</span><span data-monto="5">$5</span>
       <span data-monto="10">$10</span><span data-monto="50">$50</span>
     </div>
-    <div class="cuota">
-      Porcentajes estimados por el simulador según la distancia al precio inicial
-      y el tiempo que falta. Si quieres el cálculo exacto de tu celular, escribe aquí
-      el Up % que ves en Binance y el Ganar se ajusta a ese número:
-      <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %">
-      <span id="fuenteCuota"></span>
-    </div>
   </section>
 
-  <div class="cuota" id="porciones" style="text-align:center"></div>
-  <button class="boton" id="boton">Simular compra Down</button>
 </aside>
 </div>
 <div class="derecha">
@@ -228,6 +222,15 @@
     tú operas en tu celular.
     <span id="sincronia"></span>
   </p>
+    <div class="cuota">
+      Porcentajes estimados por el simulador según la distancia al precio inicial
+      y el tiempo que falta. Si quieres el cálculo exacto de tu celular, escribe aquí
+      el Up % que ves en Binance y el Ganar se ajusta a ese número:
+      <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %">
+      <span id="fuenteCuota"></span>
+    </div>
+  <div class="cuota" id="porciones" style="text-align:center"></div>
+  <button class="boton" id="boton">Simular compra Down</button>
 </div>
 </main>
 <button class="pantalla" id="pantalla">Pantalla completa</button>
