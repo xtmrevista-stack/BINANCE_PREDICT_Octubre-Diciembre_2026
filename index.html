@@ -537,18 +537,15 @@ document.getElementById("descargarExcel").onclick = async () => {
       }
       return XLSX.utils.aoa_to_sheet(filas);
     };
-    const anterior = velas.filter(v => v[0] >= inicioHora-3600000 && v[0] < inicioHora);
-    const enCurso = velas.slice(0,-1).filter(v => v[0] >= inicioHora);
+    const ultimaHora = velas.slice(0,-1).slice(-12);
+    const desde = ultimaHora[0][0], hasta = desde + 3600000;
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro,
-      hoja(anterior, "BTC Predict " + horaMX(inicioHora-3600000) + " a " + horaMX(inicioHora) + " CDMX"),
-      "Hora anterior");
-    XLSX.utils.book_append_sheet(libro,
-      hoja(enCurso, "BTC Predict hora en curso " + horaMX(inicioHora) + " a " + horaMX(inicioHora+3600000) + " CDMX"),
-      "Hora actual");
-    const fecha = new Date(inicioHora-3600000).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
-    XLSX.writeFile(libro, "BTC_Predict_" + fecha + "_" + horaMX(inicioHora-3600000).replace(":","") +
-      "-" + horaMX(inicioHora).replace(":","") + ".xlsx");
+      hoja(ultimaHora, "BTC Predict ultima hora " + horaMX(desde) + " a " + horaMX(hasta) + " CDMX"),
+      "Ultima hora");
+    const fecha = new Date(desde).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
+    XLSX.writeFile(libro, "BTC_Predict_" + fecha + "_" + horaMX(desde).replace(":","") +
+      "-" + horaMX(hasta).replace(":","") + ".xlsx");
   }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
 };
 document.getElementById("reiniciar").onclick = () => {
