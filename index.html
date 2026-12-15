@@ -12,7 +12,7 @@
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
-  .telefono{transform-origin:top center;zoom:0.72}
+  .telefono{transform-origin:top center;zoom:0.68}
   body{overflow-x:hidden}
   .arriba{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .flecha{font-size:34px;color:#333}
@@ -29,7 +29,7 @@
   .precios{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px}
   @media(max-width:700px){.precios{grid-template-columns:1fr 1fr}}
   .etiqueta{color:#6b7280;font-size:clamp(15px,2.2vw,22px)}
-  .valor{font-size:clamp(24px,3.8vw,38px);font-weight:800;
+  .valor{font-size:clamp(21px,3.2vw,32px);font-weight:800;
          font-variant-numeric:tabular-nums;white-space:nowrap}
   .actual{color:#e67e22}
   .dif{font-size:1.05em;font-weight:700}
@@ -50,7 +50,7 @@
   .opcion{background:#fff;border:2px solid transparent;border-radius:18px;
           padding:16px 12px;text-align:center;cursor:pointer}
   .opcion .flecha2{font-size:42px}
-  .opcion .nombre{font-size:clamp(28px,4vw,42px);font-weight:650}
+  .opcion .nombre{font-size:clamp(23px,3.2vw,34px);font-weight:650}
   .opcion .estado{color:#8a919e;font-size:clamp(16px,2.4vw,23px);margin-top:6px}
   .opcion.up.sel{border-color:#0a9d6c;background:#e9f8f1}
   .opcion.down.sel{border-color:#f3b8c6;background:#fdf0f3}
@@ -101,6 +101,8 @@
   #boton{width:auto;padding:10px 18px;font-size:19px;border-radius:10px}
   tr.en-vivo td{background:#fff3a3;color:#000 !important;font-weight:800}
   .resultados table{font-size:20px}
+  .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .resultados table{font-size:22px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -190,33 +192,16 @@
 <div class="derecha">
   <div class="saldo">
     
-    <button id="descargarExcel">⬇ Descargar Excel por hora</button>
-    <button id="reiniciar">Reiniciar simulador</button>
   </div>
 
   <section class="historial resultados">
-    <h2 id="tituloResultados">Resultados anteriores</h2>
+    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><button id="descargarExcel">⬇ Descargar Excel por hora</button></div>
     <table>
       <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
     </table>
   </section>
 
-  <p class="nota">
-    Imagen espejo para ver en tu PC, réplica visual de Binance Predict BTC Up or Down 5m.
-    Precio en vivo de Binance Spot BTC/USDT, segundo a segundo, con el reloj sincronizado
-    al servidor de Binance. El precio inicial de Predict puede diferir por unos dólares:
-    Predict lo fija con su propio registro al abrir la ronda, y ese dato, las cuotas
-    Up/Down en porcentaje, el libro de órdenes y tu saldo no salen en el espejo público.
-    Los botones Up y Down funcionan como <b>simulador de apuestas</b>: el porcentaje es
-    una estimación según la distancia al precio inicial y el tiempo que falta, y
-    Ganar = monto ÷ cuota, como en tus fotos: $1 a Up 32% marca Ganar +3.16 aprox.,
-    y $1 a Down 71% marca Ganar +1.47 aprox., porque la cuota exacta se mueve cada
-    segundo y el porcentaje se redondea. Si escribes el Up % de tu celular,
-    el cálculo usa ese número exacto. Nada de esto es dinero real ni compra nada:
-    tú operas en tu celular.
-    <span id="sincronia"></span>
-  </p>
     <div class="cuota">
       Porcentajes estimados por el simulador según la distancia al precio inicial
       y el tiempo que falta. Si quieres el cálculo exacto de tu celular, escribe aquí
@@ -329,7 +314,7 @@ async function sincronizarReloj(){
     const {serverTime} = await traer("/time");
     const t1 = Date.now();
     desfase = serverTime - (t0 + (t1-t0)/2);
-    document.getElementById("sincronia").textContent =
+    const elSinc=document.getElementById("sincronia"); if(elSinc) elSinc.textContent =
       "Reloj sincronizado con Binance, desfase de tu PC: " +
       Math.round(desfase) + " ms.";
   }catch(e){}
@@ -552,7 +537,7 @@ document.getElementById("descargarExcel").onclick = async () => {
       "-" + horaMX(hasta).replace(":","") + ".xlsx");
   }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
 };
-document.getElementById("reiniciar").onclick = () => {
+const botonReiniciar=document.getElementById("reiniciar"); if(botonReiniciar) botonReiniciar.onclick = () => {
   saldo = 100; posiciones = [];
   guardarSimulador(); pintarPosiciones();
 let ultimoAlto = 0;
