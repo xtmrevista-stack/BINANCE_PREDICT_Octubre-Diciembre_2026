@@ -92,6 +92,7 @@
             padding:14px 20px;background:#1e2329;color:#fff;font-size:17px;
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <main class="telefono">
@@ -184,6 +185,7 @@
   <button class="boton" id="boton">Simular compra Down</button>
   <div class="saldo">
     <span>Saldo simulado: <b id="saldo">$100.00</b></span>
+    <button id="descargarExcel">⬇ Descargar Excel por hora</button>
     <button id="reiniciar">Reiniciar simulador</button>
   </div>
   <section class="historial">
@@ -509,6 +511,45 @@ function ajustarPantalla(){ return;
 window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
 setTimeout(ajustarPantalla, 300);
 setInterval(ajustarPantalla, 5000); pintar();
+};
+document.getElementById("descargarExcel").onclick = async () => {
+  try{
+    const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=30");
+    const actual = velas[velas.length-1];
+    const inicioHora = Math.floor(actual[0]/3600000)*3600000;
+    const hoja = (lista, titulo) => {
+      const filas = [[titulo],
+        ["N","Fecha","Hora inicio","Hora fin","Precio entrada","Precio salida",
+         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente"]];
+      let subio = 0, bajo = 0;
+      lista.forEach((v,i) => {
+        const e = parseFloat(v[1]), sal = parseFloat(v[4]), dif = sal-e;
+        const res = dif > 0 ? "SUBIO" : dif < 0 ? "BAJO" : "IGUAL";
+        if(res === "SUBIO") subio++; if(res === "BAJO") bajo++;
+        filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
+          horaMX(v[0]), horaMX(v[0]+300000), e, sal, dif, dif/e*100, res,
+          parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m"]);
+      });
+      if(lista.length){
+        const primera = parseFloat(lista[0][1]), ultima = parseFloat(lista[lista.length-1][4]);
+        filas.push([]); filas.push(["Resumen: " + subio + " SUBIO, " + bajo + " BAJO, de " +
+          lista.length + " rondas. Neto " + (ultima-primera).toFixed(2) + " USDT."]);
+      }
+      return XLSX.utils.aoa_to_sheet(filas);
+    };
+    const anterior = velas.filter(v => v[0] >= inicioHora-3600000 && v[0] < inicioHora);
+    const enCurso = velas.slice(0,-1).filter(v => v[0] >= inicioHora);
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro,
+      hoja(anterior, "BTC Predict " + horaMX(inicioHora-3600000) + " a " + horaMX(inicioHora) + " CDMX"),
+      "Hora anterior");
+    XLSX.utils.book_append_sheet(libro,
+      hoja(enCurso, "BTC Predict hora en curso " + horaMX(inicioHora) + " a " + horaMX(inicioHora+3600000) + " CDMX"),
+      "Hora actual");
+    const fecha = new Date(inicioHora-3600000).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
+    XLSX.writeFile(libro, "BTC_Predict_" + fecha + "_" + horaMX(inicioHora-3600000).replace(":","") +
+      "-" + horaMX(inicioHora).replace(":","") + ".xlsx");
+  }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
 };
 document.getElementById("reiniciar").onclick = () => {
   saldo = 100; posiciones = [];
