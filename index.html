@@ -104,9 +104,10 @@
   .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
   tr.boton-excel td{padding:3px 6px}
   .excel-hora{width:100%;background:#217346;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;cursor:pointer}
-  .resultados table{font-size:17px} .resultados td{padding:2px 6px} .resultados th{padding:2px 6px}
+  .resultados table{font-size:19px} .resultados td{padding:3px 6px} .resultados th{padding:3px 6px}
+  .up-celular{font-size:16px;color:#555} .up-celular input{width:70px;font-size:16px}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
 <body>
 <main class="telefono">
@@ -197,20 +198,12 @@
   </div>
 
   <section class="historial resultados">
-    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2></div>
+    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular">Binance y el Ganar se ajusta a ese número: <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"><span id="fuenteCuota"></span></div></div>
     <table>
       <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
     </table>
   </section>
-
-    <div class="cuota">
-      Porcentajes estimados por el simulador según la distancia al precio inicial
-      y el tiempo que falta. Si quieres el cálculo exacto de tu celular, escribe aquí
-      el Up % que ves en Binance y el Ganar se ajusta a ese número:
-      <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %">
-      <span id="fuenteCuota"></span>
-    </div>
   <div class="cuota" id="porciones" style="text-align:center"></div>
 </div>
 </main>
@@ -528,7 +521,16 @@ async function descargarHora(cual){
         filas.push([]); filas.push(["Resumen: " + subio + " SUBIO, " + bajo + " BAJO, de " +
           lista.length + " rondas. Neto " + (ultima-primera).toFixed(2) + " USDT."]);
       }
-      return XLSX.utils.aoa_to_sheet(filas);
+      const hojaX = XLSX.utils.aoa_to_sheet(filas);
+      lista.forEach((v,i) => {
+        const dif = parseFloat(v[4]) - parseFloat(v[1]);
+        const color = dif > 0 ? "0A8F4D" : dif < 0 ? "D93025" : "666666";
+        ["G","H","I"].forEach(col => {
+          const celda = hojaX[col + (i+3)];
+          if(celda) celda.s = {font:{bold:true, color:{rgb:color}}};
+        });
+      });
+      return hojaX;
     };
     const cerradas24 = velas.slice(0,-1).slice(-24);
     const ultimaHora = cual === 0 ? cerradas24.slice(0,12) : cerradas24.slice(12);
