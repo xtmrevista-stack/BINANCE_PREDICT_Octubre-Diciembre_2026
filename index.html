@@ -8,7 +8,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#e9eaee;color:#1e2329;
        font-family:"Segoe UI",Inter,Arial,sans-serif;padding:4px}
-  .telefono{max-width:1900px;margin:0 auto;background:#f7f7fa;border-radius:24px;
+  .telefono{max-width:none;width:99.5%;margin:0 auto;background:#f7f7fa;border-radius:24px;
             padding:16px clamp(14px,2.5vw,34px) 18px;
             box-shadow:0 8px 40px rgba(0,0,0,.18)}
   /* Sin barra lateral: la página completa se ajusta al tamaño de la pantalla */
@@ -97,12 +97,12 @@
     .izquierda{order:2}
   }
   #descargarExcel{background:#217346;color:#fff;border:0;border-radius:10px;
-                  padding:10px 18px;font-weight:800;cursor:pointer}
+                  padding:16px 30px;font-size:24px;font-weight:800;cursor:pointer}
   #boton{width:auto;padding:10px 18px;font-size:19px;border-radius:10px}
   tr.en-vivo td{background:#fff3a3;color:#000 !important;font-weight:800}
   .resultados table{font-size:20px}
   .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
-  .resultados table{font-size:22px}
+  .resultados table{font-size:17px} .resultados td{padding:2px 6px} .resultados th{padding:2px 6px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -395,17 +395,17 @@ function pintar(){
 }
 
 async function actualizarRonda(){
-  const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=14");
+  const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=26");
   const cerrada = velas[velas.length-2];
   if(cerrada) liquidarPosiciones(parseFloat(cerrada[4]), cerrada[6] + 1);
   const actual = velas[velas.length-1];
   inicioRonda = actual[0]; finRonda = actual[6] + 1;
   precioInicial = parseFloat(actual[1]);
   precioActual = parseFloat(actual[4]);
-  const cerradas = velas.slice(-13);
+  const cerradas = velas.slice(-25);
   document.getElementById("tituloResultados").textContent =
     "Resultados anteriores \u00b7 " + horaMX(cerradas[0][0]) + " a " +
-    horaMX(cerradas[0][0]+3900000) + " \u00b7 13 resultados";
+    horaMX(cerradas[0][0]+7500000) + " \u00b7 25 resultados";
   document.getElementById("historial").innerHTML = cerradas.length ? cerradas.map((v, idx) => {
     const e = parseFloat(v[1]), s = parseFloat(v[4]), ok = s >= e;
     const dif = s - e;
