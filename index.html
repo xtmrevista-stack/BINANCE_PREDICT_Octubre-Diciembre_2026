@@ -102,6 +102,8 @@
   tr.en-vivo td{background:#fff3a3;color:#000 !important;font-weight:800}
   .resultados table{font-size:20px}
   .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
+  tr.boton-excel td{padding:3px 6px}
+  .excel-hora{width:100%;background:#217346;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;cursor:pointer}
   .resultados table{font-size:17px} .resultados td{padding:2px 6px} .resultados th{padding:2px 6px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -195,7 +197,7 @@
   </div>
 
   <section class="historial resultados">
-    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><button id="descargarExcel">⬇ Descargar Excel por hora</button></div>
+    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2></div>
     <table>
       <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
@@ -411,7 +413,9 @@ async function actualizarRonda(){
     const dif = s - e;
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b></td>
-      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>`;
+      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
+      (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
+      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "");
   }).join("") : "<tr><td colspan='5'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
   pintar();
 }
@@ -501,7 +505,7 @@ window.addEventListener("resize", () => { ultimoAlto = 0; ajustarPantalla(); });
 setTimeout(ajustarPantalla, 300);
 setInterval(ajustarPantalla, 5000); pintar();
 };
-document.getElementById("descargarExcel").onclick = async () => {
+async function descargarHora(cual){
   try{
     const velas = await traer("/klines?symbol=BTCUSDT&interval=5m&limit=30");
     const actual = velas[velas.length-1];
@@ -526,7 +530,8 @@ document.getElementById("descargarExcel").onclick = async () => {
       }
       return XLSX.utils.aoa_to_sheet(filas);
     };
-    const ultimaHora = velas.slice(0,-1).slice(-12);
+    const cerradas24 = velas.slice(0,-1).slice(-24);
+    const ultimaHora = cual === 0 ? cerradas24.slice(0,12) : cerradas24.slice(12);
     const desde = ultimaHora[0][0], hasta = desde + 3600000;
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro,
@@ -536,7 +541,11 @@ document.getElementById("descargarExcel").onclick = async () => {
     XLSX.writeFile(libro, "BTC_Predict_" + fecha + "_" + horaMX(desde).replace(":","") +
       "-" + horaMX(hasta).replace(":","") + ".xlsx");
   }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
-};
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".excel-hora");
+  if(b) descargarHora(parseInt(b.dataset.hora));
+});
 const botonReiniciar=document.getElementById("reiniciar"); if(botonReiniciar) botonReiniciar.onclick = () => {
   saldo = 100; posiciones = [];
   guardarSimulador(); pintarPosiciones();
