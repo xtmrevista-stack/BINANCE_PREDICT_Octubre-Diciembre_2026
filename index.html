@@ -105,7 +105,8 @@
   .resultados table{font-size:20px}
   .fila-resultados{display:flex;justify-content:space-between;align-items:center;gap:20px}
   tr.boton-excel td{padding:3px 6px}
-  .excel-hora{width:100%;background:#217346;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;cursor:pointer}
+  .excel-hora{width:100%;background:#217346;color:#fff;}
+  .excel-azul{background:#1f6fd6} .excel-naranja{background:#e67e22} .excel-negro{background:#000;color:#fff} .excel-hora{border:0;border-radius:8px;padding:5px 10px;font-size:15px;font-weight:700;cursor:pointer}
   .resultados table{font-size:20px} .resultados td{padding:4px 6px} .resultados th{padding:4px 6px}
   .up-celular{font-size:18px;color:#555;white-space:nowrap} .fila-resultados h2{white-space:nowrap} .up-celular input{width:70px;font-size:16px}
 </style>
@@ -402,9 +403,9 @@ async function actualizarRonda(){
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b></td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
-      (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
-      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
-      (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
+      (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
+      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
+      (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
   }).join("") : "<tr><td colspan='5'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
   pintar();
 }
@@ -518,8 +519,8 @@ async function descargarHora(cual){
           lista.length + " rondas. Neto " + (ultima-primera).toFixed(2) + " USDT."]);
       }
       const hojaX = XLSX.utils.aoa_to_sheet(filas);
-      const fondo = cual===0 ? "BDD7EE" : cual===1 ? "FCE4D6" : "000000";
-      const letra = cual===2 ? "FFFFFF" : "000000";
+      const fondo = cual===0 ? "BDD7EE" : cual===1 ? "FCE4D6" : "FFFFFF";
+      const letra = "000000";
       Object.keys(hojaX).forEach(k => {
         if(k[0] === "!") return;
         hojaX[k].s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
@@ -528,7 +529,7 @@ async function descargarHora(cual){
       lista.forEach((v,i) => {
         const dif = parseFloat(v[4]) - parseFloat(v[1]);
         const color = dif > 0 ? "0A8F4D" : dif < 0 ? "D93025" : "666666";
-        const colorVivo = cual===2 ? (dif > 0 ? "00E676" : dif < 0 ? "FF5252" : "FFFFFF") : color;
+        const colorVivo = color;
         ["G","H","I"].forEach(col => {
           const celda = hojaX[col + (i+3)];
           if(celda) celda.s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
