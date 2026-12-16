@@ -400,8 +400,9 @@ async function actualizarRonda(){
   document.getElementById("historial").innerHTML = cerradas.length ? cerradas.map((v, idx) => {
     const e = parseFloat(v[1]), s = parseFloat(v[4]), ok = s >= e;
     const dif = s - e;
+    const cruzo = parseFloat(v[2]) - e >= 30 && e - parseFloat(v[3]) >= 30;
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
-      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b></td>
+      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${cruzo?' <span title="En estos 5 minutos el precio estuvo arriba y abajo del inicial por 30 dolares o mas">⚠️</span>':''}</td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
