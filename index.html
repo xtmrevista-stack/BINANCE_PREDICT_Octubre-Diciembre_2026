@@ -394,6 +394,8 @@ async function actualizarRonda(){
   precioInicial = parseFloat(actual[1]);
   precioActual = parseFloat(actual[4]);
   const cerradas = velas.slice(-25);
+  let minutos = [];
+  try{ minutos = await traer("/klines?symbol=BTCUSDT&interval=1m&limit=130"); }catch(e){}
   document.getElementById("tituloResultados").textContent =
     "Resultados anteriores \u00b7 " + horaMX(cerradas[0][0]) + " a " +
     horaMX(cerradas[0][0]+7500000) + " \u00b7 25 resultados";
@@ -402,8 +404,18 @@ async function actualizarRonda(){
     const dif = s - e;
     const cruce = Math.min(parseFloat(v[2]) - e, e - parseFloat(v[3]));
     const nivel = cruce >= 10 ? Math.floor(cruce/10)*10 : 0;
+    let momento = "";
+    if(nivel){
+      let alto = e, bajo = e;
+      for(const m of minutos){
+        if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
+        alto = Math.max(alto, parseFloat(m[2]));
+        bajo = Math.min(bajo, parseFloat(m[3]));
+        if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]); break; }
+      }
+    }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
-      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+'</span>':''}</td>
+      <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
