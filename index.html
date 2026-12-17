@@ -414,13 +414,20 @@ async function actualizarRonda(){
         if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]); break; }
       }
     }
-    let lado = 0; const cambios = [];
+    let lado = 0; const cambios = []; let fuerteArriba = 0, fuerteAbajo = 0;
     for(const m of minutos){
       if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
       const cierre = parseFloat(m[4]) - e;
+      const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
       const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
-      if(nuevo && lado && nuevo !== lado) cambios.push('<span class="' + (nuevo>0?'verde':'rojo') + '"><b>' + horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0) + '</b></span>');
+      const cruzoDentro = alto > 0 && bajo < 0;
+      if(lado && (nuevo !== lado || cruzoDentro) && nuevo)
+        cambios.push('<span class="' + (nuevo>0?'verde':'rojo') + '"><b>' + horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0) + '</b></span>');
       if(nuevo) lado = nuevo;
+      if(alto >= 50 && alto > fuerteArriba + 49){ fuerteArriba = alto;
+        cambios.push('<span class="verde">★' + horaMX(m[0]+60000) + ' +$' + alto.toFixed(0) + '</span>'); }
+      if(bajo <= -50 && bajo < fuerteAbajo - 49){ fuerteAbajo = bajo;
+        cambios.push('<span class="rojo">★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0) + '</span>'); }
     }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
@@ -543,13 +550,20 @@ async function descargarHora(cual){
             if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]); break; }
           }
         }
-        let ladoExcel = 0; const cambiosExcel = [];
+        let ladoExcel = 0; const cambiosExcel = []; let fArriba = 0, fAbajo = 0;
         for(const m of minutosExcel){
           if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
           const cierre = parseFloat(m[4]) - e;
+          const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
           const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
-          if(nuevo && ladoExcel && nuevo !== ladoExcel) cambiosExcel.push(horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0));
+          const cruzoDentro = alto > 0 && bajo < 0;
+          if(ladoExcel && (nuevo !== ladoExcel || cruzoDentro) && nuevo)
+            cambiosExcel.push(horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0));
           if(nuevo) ladoExcel = nuevo;
+          if(alto >= 50 && alto > fArriba + 49){ fArriba = alto;
+            cambiosExcel.push('★' + horaMX(m[0]+60000) + ' +$' + alto.toFixed(0)); }
+          if(bajo <= -50 && bajo < fAbajo - 49){ fAbajo = bajo;
+            cambiosExcel.push('★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0)); }
         }
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, dif, dif/e*100, res,
