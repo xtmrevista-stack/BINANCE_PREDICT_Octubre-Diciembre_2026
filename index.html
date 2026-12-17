@@ -525,7 +525,7 @@ async function descargarHora(cual){
     const hoja = (lista, titulo) => {
       const filas = [[titulo],
         ["N","Fecha","Hora inicio","Hora fin","Precio entrada","Precio salida",
-         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce"]];
+         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos cambio"]];
       let subio = 0, bajo = 0;
       lista.forEach((v,i) => {
         const e = parseFloat(v[1]), sal = parseFloat(v[4]), dif = sal-e;
@@ -543,10 +543,18 @@ async function descargarHora(cual){
             if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]); break; }
           }
         }
+        let ladoExcel = 0; const cambiosExcel = [];
+        for(const m of minutosExcel){
+          if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
+          const cierre = parseFloat(m[4]) - e;
+          const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
+          if(nuevo && ladoExcel && nuevo !== ladoExcel) cambiosExcel.push(horaMX(m[0]+60000));
+          if(nuevo) ladoExcel = nuevo;
+        }
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, dif, dif/e*100, res,
           parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m",
-          nivel ? "±" + nivel : "", momento]);
+          nivel ? "±" + nivel : "", momento, cambiosExcel.length, cambiosExcel.join(", ")]);
       });
       if(lista.length){
         const primera = parseFloat(lista[0][1]), ultima = parseFloat(lista[lista.length-1][4]);
