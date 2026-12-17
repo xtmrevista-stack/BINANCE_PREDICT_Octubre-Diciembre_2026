@@ -92,7 +92,7 @@
             padding:14px 20px;background:#1e2329;color:#fff;font-size:17px;
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
   @media(min-width:1000px){
-    .telefono{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;align-items:start}
+    .telefono{display:grid;grid-template-columns:1.3fr .7fr;gap:0 36px;align-items:start}
     .derecha{order:1;border-right:2px solid #e2e4ea;padding-right:34px}
     .izquierda{order:2}
   }
@@ -201,10 +201,10 @@
   </div>
 
   <section class="historial resultados">
-    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular">Binance y el Ganar se ajusta a ese número: <input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"></div></div>
+    <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular"><input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"></div></div>
     <table>
-      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th></tr></thead>
-      <tbody id="historial"><tr><td colspan="5">Cargando…</td></tr></tbody>
+      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th><th>Cambios de tendencia</th></tr></thead>
+      <tbody id="historial"><tr><td colspan="6">Cargando…</td></tr></tbody>
     </table>
   </section>
 </div>
@@ -414,13 +414,21 @@ async function actualizarRonda(){
         if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]); break; }
       }
     }
+    let lado = 0; const cambios = [];
+    for(const m of minutos){
+      if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
+      const cierre = parseFloat(m[4]) - e;
+      const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
+      if(nuevo && lado && nuevo !== lado) cambios.push(horaMX(m[0]+60000));
+      if(nuevo) lado = nuevo;
+    }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
-      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td></tr>` +
-      (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
-      (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
-      (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
-  }).join("") : "<tr><td colspan='5'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
+      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td><td>${cambios.length ? '↕' + cambios.length + ' · ' + cambios.join(', ') : '—'}</td></tr>` +
+      (idx===11 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
+      (idx===23 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
+      (idx===24 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
+  }).join("") : "<tr><td colspan='6'>La hora acaba de empezar, todavía no hay resultados.</td></tr>";
   pintar();
 }
 
