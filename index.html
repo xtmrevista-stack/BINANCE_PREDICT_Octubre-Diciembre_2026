@@ -421,7 +421,7 @@ async function actualizarRonda(){
       const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
       const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
       const cruzoDentro = alto > 0 && bajo < 0;
-      if(lado && (nuevo !== lado || cruzoDentro) && nuevo)
+      if(lado && nuevo && (nuevo !== lado || cruzoDentro))
         cambios.push('<span class="' + (nuevo>0?'verde':'rojo') + '"><b>' + horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0) + '</b></span>');
       if(nuevo) lado = nuevo;
       if(alto >= 25 && alto > fuerteArriba + 24){ fuerteArriba = alto;
@@ -532,7 +532,7 @@ async function descargarHora(cual){
     const hoja = (lista, titulo) => {
       const filas = [[titulo],
         ["N","Fecha","Hora inicio","Hora fin","Precio entrada","Precio salida",
-         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos cambio"]];
+         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos arriba (verde)","Minutos abajo (rojo)"]];
       let subio = 0, bajo = 0;
       lista.forEach((v,i) => {
         const e = parseFloat(v[1]), sal = parseFloat(v[4]), dif = sal-e;
@@ -557,18 +557,20 @@ async function descargarHora(cual){
           const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
           const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
           const cruzoDentro = alto > 0 && bajo < 0;
-          if(ladoExcel && (nuevo !== ladoExcel || cruzoDentro) && nuevo)
-            cambiosExcel.push(horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0));
+          if(ladoExcel && nuevo && (nuevo !== ladoExcel || cruzoDentro))
+            cambiosExcel.push({t:horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0), arriba:cierre>=0});
           if(nuevo) ladoExcel = nuevo;
           if(alto >= 25 && alto > fArriba + 24){ fArriba = alto;
-            cambiosExcel.push('★' + horaMX(m[0]+60000) + ' +$' + alto.toFixed(0)); }
+            cambiosExcel.push({t:'★' + horaMX(m[0]+60000) + ' +$' + alto.toFixed(0), arriba:true}); }
           if(bajo <= -25 && bajo < fAbajo - 24){ fAbajo = bajo;
-            cambiosExcel.push('★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0)); }
+            cambiosExcel.push({t:'★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0), arriba:false}); }
         }
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, dif, dif/e*100, res,
           parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m",
-          nivel ? "±" + nivel : "", momento, cambiosExcel.length, cambiosExcel.join(", ")]);
+          nivel ? "±" + nivel : "", momento, cambiosExcel.length,
+          cambiosExcel.filter(x=>x.arriba).map(x=>x.t).join(", "),
+          cambiosExcel.filter(x=>!x.arriba).map(x=>x.t).join(", ")]);
       });
       if(lista.length){
         const primera = parseFloat(lista[0][1]), ultima = parseFloat(lista[lista.length-1][4]);
@@ -587,10 +589,10 @@ async function descargarHora(cual){
         const dif = parseFloat(v[4]) - parseFloat(v[1]);
         const color = dif > 0 ? "0A8F4D" : dif < 0 ? "D93025" : "666666";
         const colorVivo = color;
-        ["G","H","I"].forEach(col => {
+        [["G",colorVivo],["H",colorVivo],["I",colorVivo],["Q","0A8F4D"],["R","D93025"]].forEach(([col,colColor]) => {
           const celda = hojaX[col + (i+3)];
           if(celda) celda.s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
-                               font:{bold:true, color:{rgb:colorVivo}}};
+                               font:{bold:true, color:{rgb:colColor}}};
         });
       });
       return hojaX;
@@ -599,7 +601,7 @@ async function descargarHora(cual){
     try{
       if(cual === 2){
         const inicio = velas[velas.length-290][0];
-        const mitad = inicio + 72000000;
+        const mitad = inicio + 43200000;
         const a = await traer("/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime=" + inicio + "&endTime=" + (mitad-1));
         const b = await traer("/klines?symbol=BTCUSDT&interval=1m&limit=1000&startTime=" + mitad);
         minutosExcel = a.concat(b);
