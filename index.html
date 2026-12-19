@@ -92,7 +92,11 @@
             padding:14px 20px;background:#1e2329;color:#fff;font-size:17px;
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
   @media(min-width:1000px){
-    .telefono{display:grid;grid-template-columns:2.6fr 1fr;gap:0 24px;align-items:start}
+    .telefono{display:grid;grid-template-columns:2.6fr 1fr;gap:0 24px;align-items:stretch}
+    .derecha,.izquierda{display:flex;flex-direction:column;height:100%}
+    .derecha .resultados{flex:1;display:flex;flex-direction:column}
+    .derecha .resultados table{flex:1}
+    .izquierda .principal{flex:1;display:flex;flex-direction:column;justify-content:space-between}
     .derecha{order:1;border-right:2px solid #e2e4ea;padding-right:34px}
     .izquierda{order:2}
   }
