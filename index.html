@@ -207,7 +207,7 @@
   <section class="historial resultados">
     <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><input id="upCelular" type="hidden"></div>
     <table>
-      <colgroup><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:13%"><col style="width:7%"><col></colgroup><thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th><th>Cambios de tendencia</th></tr></thead>
+      <colgroup><col style="width:9%"><col style="width:7%"><col style="width:7%"><col style="width:12%"><col style="width:6%"><col></colgroup><thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th><th>Cambios de tendencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="6">Cargando…</td></tr></tbody>
     </table>
   </section>
@@ -433,8 +433,8 @@ async function actualizarRonda(){
       if(bajo <= -25 && bajo < fuerteAbajo - 24){ fuerteAbajo = bajo;
         cambios.push('<span class="rojo">★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0) + '</span>'); }
     }
-    return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td style="color:#0047cc;font-weight:700">${fmt(e)}</td>
-      <td style="color:#e65100;font-weight:700">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
+    return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td style="color:#0047cc">${fmt(e)}</td>
+      <td style="color:#e65100">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
       <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td><td>${cambios.length ? '<span style="color:#1f6fd6">[' + cambios.length + ']</span> ' + cambios.join(', ') : '—'}</td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
@@ -620,8 +620,8 @@ async function descargarHora(cual){
           celda.font = {bold:true, color:{argb:dif>0 ? "FF0A8F4D" : dif<0 ? "FFD93025" : "FF666666"}};
         }
         if(i >= 2 && j === 15) celda.font = {color:{argb:"FF1F6FD6"}};
-        if(i >= 2 && j === 4) celda.font = {bold:true, color:{argb:"FF0047CC"}};
-        if(i >= 2 && j === 5) celda.font = {bold:true, color:{argb:"FFE65100"}};
+        if(i >= 2 && j === 4) celda.font = {color:{argb:"FF0047CC"}};
+        if(i >= 2 && j === 5) celda.font = {color:{argb:"FFE65100"}};
       });
     });
     ws.columns = [6,12,11,11,14,14,14,13,10,12,12,13,22,11,13,16,60].map(w=>({width:w}));
