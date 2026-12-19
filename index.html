@@ -92,7 +92,7 @@
             padding:14px 20px;background:#1e2329;color:#fff;font-size:17px;
             cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3)}
   @media(min-width:1000px){
-    .telefono{display:grid;grid-template-columns:1.6fr .4fr;gap:0 24px;align-items:start}
+    .telefono{display:grid;grid-template-columns:2.6fr 1fr;gap:0 24px;align-items:start}
     .derecha{order:1;border-right:2px solid #e2e4ea;padding-right:34px}
     .izquierda{order:2}
   }
@@ -110,7 +110,7 @@
   .resultados table{font-size:18px} .resultados td{padding:3px 5px;white-space:nowrap} .resultados th{padding:3px 5px;white-space:nowrap}
   .up-celular{font-size:18px;color:#555;white-space:nowrap} .fila-resultados h2{white-space:nowrap} .up-celular input{width:70px;font-size:16px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 <main class="telefono">
@@ -203,7 +203,7 @@
   <section class="historial resultados">
     <div class="fila-resultados"><h2 id="tituloResultados">Resultados anteriores</h2><div class="up-celular"><input id="upCelular" type="number" min="1" max="98" step="1" placeholder="Up %"></div></div>
     <table>
-      <thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th><th>Cambios de tendencia</th></tr></thead>
+      <colgroup><col style="width:13%"><col style="width:11%"><col style="width:11%"><col style="width:17%"><col style="width:10%"><col></colgroup><thead><tr><th>Hora CDMX</th><th>Inicial</th><th>Salida</th><th>Resultado</th><th>Diferencia</th><th>Cambios de tendencia</th></tr></thead>
       <tbody id="historial"><tr><td colspan="6">Cargando…</td></tr></tbody>
     </table>
   </section>
@@ -431,7 +431,7 @@ async function actualizarRonda(){
     }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td>${fmt(e)}</td>
       <td>${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td>
-      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td><td>${cambios.length ? '↕' + cambios.length + ' · ' + cambios.join(', ') : '—'}</td></tr>` +
+      <td class="${ok?'verde':'rojo'}"><b>${dif>=0?'+':'−'}${fmt(Math.abs(dif))}</b></td><td>${cambios.length ? '<span style="color:#1f6fd6;font-weight:800">[' + cambios.length + ']</span> ' + cambios.join(', ') : '—'}</td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
       (idx===24 ? `<tr class="boton-excel"><td colspan="6"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
@@ -532,7 +532,7 @@ async function descargarHora(cual){
     const hoja = (lista, titulo) => {
       const filas = [[titulo],
         ["N","Fecha","Hora inicio","Hora fin","Precio entrada","Precio salida",
-         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos arriba (verde)","Minutos abajo (rojo)"]];
+         "Diferencia USDT","Variacion %","Resultado","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos cambio"]];
       let subio = 0, bajo = 0;
       lista.forEach((v,i) => {
         const e = parseFloat(v[1]), sal = parseFloat(v[4]), dif = sal-e;
@@ -568,34 +568,14 @@ async function descargarHora(cual){
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, dif, dif/e*100, res,
           parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m",
-          nivel ? "±" + nivel : "", momento, cambiosExcel.length,
-          cambiosExcel.filter(x=>x.arriba).map(x=>x.t).join(", "),
-          cambiosExcel.filter(x=>!x.arriba).map(x=>x.t).join(", ")]);
+          nivel ? "±" + nivel : "", momento, "[" + cambiosExcel.length + "]", cambiosExcel]);
       });
       if(lista.length){
         const primera = parseFloat(lista[0][1]), ultima = parseFloat(lista[lista.length-1][4]);
         filas.push([]); filas.push(["Resumen: " + subio + " SUBIO, " + bajo + " BAJO, de " +
           lista.length + " rondas. Neto " + (ultima-primera).toFixed(2) + " USDT."]);
       }
-      const hojaX = XLSX.utils.aoa_to_sheet(filas);
-      const fondo = cual===0 ? "BDD7EE" : cual===1 ? "FCE4D6" : "FFFFFF";
-      const letra = "000000";
-      Object.keys(hojaX).forEach(k => {
-        if(k[0] === "!") return;
-        hojaX[k].s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
-                      font:{color:{rgb:letra}}};
-      });
-      lista.forEach((v,i) => {
-        const dif = parseFloat(v[4]) - parseFloat(v[1]);
-        const color = dif > 0 ? "0A8F4D" : dif < 0 ? "D93025" : "666666";
-        const colorVivo = color;
-        [["G",colorVivo],["H",colorVivo],["I",colorVivo],["Q","0A8F4D"],["R","D93025"]].forEach(([col,colColor]) => {
-          const celda = hojaX[col + (i+3)];
-          if(celda) celda.s = {fill:{patternType:"solid", fgColor:{rgb:fondo}},
-                               font:{bold:true, color:{rgb:colColor}}};
-        });
-      });
-      return hojaX;
+      return filas;
     };
     let minutosExcel = [];
     try{
@@ -614,15 +594,39 @@ async function descargarHora(cual){
       : cual === 0 ? cerradas24.slice(0,12) : cerradas24.slice(12);
     const desde = ultimaHora[0][0];
     const hasta = cual === 2 ? ultimaHora[ultimaHora.length-1][0] + 300000 : desde + 3600000;
-    const libro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro,
-      hoja(ultimaHora, (cual===2 ? "BTC Predict ultimas 24 horas " : cual===0 ? "BTC Predict penultima hora " : "BTC Predict ultima hora ") +
+    const tituloHoja = (cual===2 ? "BTC Predict ultimas 24 horas " : cual===0 ? "BTC Predict penultima hora " : "BTC Predict ultima hora ") +
         new Date(desde).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}) + " " + horaMX(desde) + " a " +
-        new Date(hasta).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}) + " " + horaMX(hasta) + " CDMX"),
-      cual===2 ? "Ultimas 24 horas" : cual===0 ? "Penultima hora" : "Ultima hora");
+        new Date(hasta).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}) + " " + horaMX(hasta) + " CDMX";
+    const filas = hoja(ultimaHora, tituloHoja);
+    const libro = new ExcelJS.Workbook();
+    const ws = libro.addWorksheet(cual===2 ? "Ultimas 24 horas" : cual===0 ? "Penultima hora" : "Ultima hora");
+    const fondo = cual===0 ? "FFBDD7EE" : cual===1 ? "FFFCE4D6" : "FFFFFFFF";
+    filas.forEach((fila,i) => {
+      fila.forEach((valor,j) => {
+        const celda = ws.getCell(i+1, j+1);
+        if(j === 16 && Array.isArray(valor)){
+          const partes = [];
+          valor.forEach((x,k) => { if(k) partes.push({text:", ", font:{}});
+            partes.push({text:x.t, font:{bold:true, color:{argb:x.arriba ? "FF0A8F4D" : "FFD93025"}}}); });
+          celda.value = partes.length ? {richText:partes} : "";
+        }else celda.value = valor;
+        celda.fill = {type:"pattern", pattern:"solid", fgColor:{argb:fondo}};
+        if(i >= 2 && [6,7,8].includes(j)){
+          const dif = fila[6];
+          celda.font = {bold:true, color:{argb:dif>0 ? "FF0A8F4D" : dif<0 ? "FFD93025" : "FF666666"}};
+        }
+        if(i >= 2 && j === 15) celda.font = {bold:true, color:{argb:"FF1F6FD6"}};
+      });
+    });
+    ws.columns = [6,12,11,11,14,14,14,13,10,12,12,13,22,11,13,16,60].map(w=>({width:w}));
     const fecha = new Date(desde).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
-    XLSX.writeFile(libro, "BTC_Predict_" + (cual===2 ? "24h_" : "") + fecha + "_" + horaMX(desde).replace(":","") +
-      "-" + horaMX(hasta).replace(":","") + ".xlsx");
+    const datos = await libro.xlsx.writeBuffer();
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob([datos],
+      {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    enlace.download = "BTC_Predict_" + (cual===2 ? "24h_" : "") + fecha + "_" + horaMX(desde).replace(":","") +
+      "-" + horaMX(hasta).replace(":","") + ".xlsx";
+    enlace.click(); setTimeout(()=>URL.revokeObjectURL(enlace.href), 4000);
   }catch(e){ alert("No se pudo descargar el Excel. Revisa tu conexion e intentalo otra vez."); }
 }
 document.addEventListener("click", e => {
