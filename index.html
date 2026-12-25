@@ -425,7 +425,7 @@ async function actualizarRonda(){
       const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
       const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
       const cruzoDentro = alto > 0 && bajo < 0;
-      if(nuevo && ((lado && nuevo !== lado) || cruzoDentro)){ nCruces++;
+      if(lado && nuevo && (nuevo !== lado || cruzoDentro)){ nCruces++;
         cambios.push('<span class="' + (nuevo>0?'verde':'rojo') + '"><b>' + horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0) + '</b></span>'); }
       if(nuevo) lado = nuevo;
       if(alto >= 25 && alto > fuerteArriba + 24){ fuerteArriba = alto; nSoloPrecio++;
@@ -434,7 +434,7 @@ async function actualizarRonda(){
         cambios.push('<span class="rojo">★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0) + '</span>'); }
     }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td style="color:#0047cc">${fmt(e)}</td>
-      <td style="color:#e65100">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'} ${dif>=0?'+':'−'}${Math.abs(dif).toFixed(2)}${idx===cerradas.length-1?' · en curso':''}</b>${nivel?' <span title="El precio estuvo arriba y abajo del inicial por '+nivel+' dolares o mas">±'+nivel+(momento?' '+momento:'')+'</span>':''}</td><td>${cambios.length ? '<span style="color:#1f6fd6" title="Cruces o cambios de tendencia">[' + nCruces + ']</span><span style="color:#000" title="Cambios solo en el precio, con estrella">[' + nSoloPrecio + ']</span> ' + cambios.join(', ') : '—'}</td></tr>` +
+      <td style="color:#e65100">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'} ${dif>=0?'+':'−'}${Math.abs(dif).toFixed(2)}${idx===cerradas.length-1?' · en curso':''}</b></td><td>${cambios.length ? (nCruces ? '<span style="color:#1f6fd6" title="Cruces de precio">[' + nCruces + ']</span>' : '') + (nSoloPrecio ? '<span style="color:#000" title="Cambios de un solo lado, con estrella">[' + nSoloPrecio + ']</span>' : '') + ' ' + cambios.join(', ') : '—'}</td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
       (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
@@ -560,7 +560,7 @@ async function descargarHora(cual){
           const alto = parseFloat(m[2]) - e, bajo = parseFloat(m[3]) - e;
           const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
           const cruzoDentro = alto > 0 && bajo < 0;
-          if(nuevo && ((ladoExcel && nuevo !== ladoExcel) || cruzoDentro)){ nCrucesExcel++;
+          if(ladoExcel && nuevo && (nuevo !== ladoExcel || cruzoDentro)){ nCrucesExcel++;
             cambiosExcel.push({t:horaMX(m[0]+60000) + ' ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0), arriba:cierre>=0}); }
           if(nuevo) ladoExcel = nuevo;
           if(alto >= 25 && alto > fArriba + 24){ fArriba = alto; nSoloPrecioExcel++;
@@ -608,9 +608,10 @@ async function descargarHora(cual){
       fila.forEach((valor,j) => {
         const celda = ws.getCell(i+1, j+1);
         if(j === 14 && valor && typeof valor === "object"){
-          celda.value = {richText:[
-            {text:"[" + valor.cruces + "]", font:{color:{argb:"FF1F6FD6"}}},
-            {text:"[" + valor.soloPrecio + "]", font:{color:{argb:"FF000000"}}}]};
+          const partesConteo = [];
+          if(valor.cruces) partesConteo.push({text:"[" + valor.cruces + "]", font:{color:{argb:"FF1F6FD6"}}});
+          if(valor.soloPrecio) partesConteo.push({text:"[" + valor.soloPrecio + "]", font:{color:{argb:"FF000000"}}});
+          celda.value = partesConteo.length ? {richText:partesConteo} : "";
         }else if(j === 15 && Array.isArray(valor)){
           const partes = [];
           valor.forEach((x,k) => { if(k) partes.push({text:", ", font:{}});
