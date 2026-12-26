@@ -372,6 +372,7 @@ function dibujar(){
 }
 
 let flujoCompras = 0, libroOrdenes = 0;   // entre -1 y 1
+let historialFlujo = [], preciosFuturos = [], senalFuturos = 0, aceleracionFlujo = 0;
 let aciertosPred = JSON.parse(localStorage.getItem("predAciertos") || "{}");
 let pendientesPred = [], ultimoRegistroPred = 0;
 
@@ -389,11 +390,28 @@ async function actualizarFlujoLibro(){
     const bids = suma(libro.bids), asks = suma(libro.asks);
     if(bids + asks > 0) libroOrdenes = (bids - asks)/(bids + asks);
   }catch(e){}
+  // Futuros OKX BTC-USDT-SWAP: suele moverse segundos antes que el Spot
+  try{
+    const r = await fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP", {cache:"no-store"});
+    const d = await r.json();
+    const pf = parseFloat(d.data[0].last), ahoraF = ahoraBinance();
+    preciosFuturos.push({t:ahoraF, precio:pf});
+    preciosFuturos = preciosFuturos.filter(x=>ahoraF - x.t <= 30000);
+    const viejo = preciosFuturos[0];
+    const spotViejo = segundos.find(x=>x.t >= viejo.t) || segundos[0];
+    if(viejo && spotViejo && ahoraF - viejo.t >= 8000)
+      senalFuturos = (pf - viejo.precio) - (precioActual - spotViejo.precio);
+  }catch(e){}
+  historialFlujo.push({t:ahoraBinance(), flujo:flujoCompras});
+  historialFlujo = historialFlujo.filter(x=>ahoraBinance() - x.t <= 30000);
+  if(historialFlujo.length > 3)
+    aceleracionFlujo = flujoCompras - historialFlujo[0].flujo;
   const el = document.getElementById("predFactores");
   if(el) el.textContent = "Flujo 10s: " + (flujoCompras>=0?"comprando ":"vendiendo ") +
     Math.abs(Math.round(flujoCompras*100)) + "% · Libro: " +
     (libroOrdenes>=0?"más compras esperando ":"más ventas esperando ") +
-    Math.abs(Math.round(libroOrdenes*100)) + "%";
+    Math.abs(Math.round(libroOrdenes*100)) + "% · Futuros " +
+    (senalFuturos>=0?"adelantan +$":"adelantan -$") + Math.abs(senalFuturos).toFixed(0);
 }
 setInterval(()=>actualizarFlujoLibro().catch(()=>{}), 3000);
 setTimeout(()=>actualizarFlujoLibro().catch(()=>{}), 1000);
@@ -415,8 +433,8 @@ function pintarPredicciones(){
     sigma = Math.min(0.00025, Math.max(0.000015,
       Math.sqrt(retornos.reduce((a,b)=>a+(b-media)**2,0)/retornos.length)));
   }
-  const velocidadAjustada = velocidad +
-    (flujoCompras*0.6 + libroOrdenes*0.4) * sigma * precioActual;
+  const velocidadAjustada = velocidad*0.5 +
+    (flujoCompras*0.6 + libroOrdenes*0.4 + aceleracionFlujo*0.8) * sigma * precioActual;
   const falta = Math.max(1,(finRonda - ahoraBinance())/1000);
   // Marcador de aciertos: revisar predicciones vencidas
   const ahoraMs = ahoraBinance();
@@ -433,7 +451,10 @@ function pintarPredicciones(){
   if(registrar) ultimoRegistroPred = ahoraMs;
   [20,40,60,90].forEach(h=>{
     // Precio probable dentro de h segundos: impulso reciente, amortiguado
-    const proyectado = precioActual + velocidadAjustada*h*0.5;
+    // Anticipación: futuros adelantados + reversión hacia el inicial
+    const reversion = -(precioActual - precioInicial) * 0.20 * Math.min(1, h/60);
+    const proyectado = precioActual + velocidadAjustada*h*0.5 +
+      senalFuturos * Math.min(1, h/30) + reversion;
     if(registrar) pendientesPred.push({h, vence:ahoraMs + h*1000,
       precio:precioActual, sube:proyectado >= precioActual});
     const difP = proyectado - precioInicial;
