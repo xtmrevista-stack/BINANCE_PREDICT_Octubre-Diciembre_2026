@@ -208,8 +208,8 @@
     <div class="pred-titulo">Algoritmos de predicción <span>estimación con precio en vivo, no es seguro</span></div>
     <div id="predFactores" style="font-size:12px;color:#5b6472;margin-bottom:8px">Flujo y libro cargando…</div>
     <div class="pred-grid">
-      <div class="pred" id="pred30"></div>
-      <div class="pred" id="pred60"></div><div class="pred" id="pred90"></div>
+      <div class="pred" id="pred10"></div>
+      <div class="pred" id="pred30"></div><div class="pred" id="pred60"></div>
     </div>
   </section>
 </div>
@@ -522,12 +522,12 @@ function pintarPredicciones(){
   });
   const registrar = ahoraMs - ultimoRegistroPred >= 1000;
   if(registrar) ultimoRegistroPred = ahoraMs;
-  [30,60,90].forEach(h=>{
+  [10,30,60].forEach(h=>{
     // Precio probable dentro de h segundos: impulso reciente, amortiguado
     // Anticipación: futuros adelantados + reversión hacia el inicial
     const reversion = -(precioActual - precioInicial) * 0.10 * Math.min(1, h/60);
     let cambio = senalAnticipada*Math.sqrt(h) +
-      (senalFuturos + senalCoinbase*0.7) * Math.min(1, h/30) + reversion;
+      (senalFuturos*1.3 + senalCoinbase) * Math.min(1, h/20) + reversion;
     // Tope físico: el precio no se mueve más de ~2 volatilidades en h segundos
     const tope = 2 * sigma * precioActual * Math.sqrt(h);
     cambio = Math.max(-tope, Math.min(tope, cambio));
@@ -543,17 +543,20 @@ function pintarPredicciones(){
     pUp = Math.min(0.99, Math.max(0.01, pUp));
     const sube = pUp >= 0.5, pct = Math.round((sube?pUp:1-pUp)*100);
     document.getElementById("pred"+h).innerHTML =
-      "+" + h + "s<br><b style=\"font-size:18px\">" + fmt(proyectado) + "</b>" +
-      "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\">" +
+      "+" + h + "s&nbsp;&nbsp;<span class=\"" + (sube?"verde":"rojo") +
+      "\" style=\"font-size:12px;font-weight:700\">" +
+      (haySenal ? (sube?"SUBE":"BAJA") + " " + pct + "%" : "SIN SEÑAL") + "</span>" +
+      "<br><b style=\"font-size:21px\">" + fmt(proyectado) + "</b>" +
+      "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\" style=\"font-size:17px\">" +
       (difP>=0?"+$":"-$") + Math.abs(difP).toFixed(2) + " vs inicial</span>" +
-      "<br>Desde ahora: <span class=\"" + (difAhora>=0?"verde":"rojo") + "\">" +
-      (difAhora>=0?"+$":"-$") + Math.abs(difAhora).toFixed(2) + "</span>" +
+      "<br><span style=\"font-size:16px\">Desde ahora: <span class=\"" +
+      (difAhora>=0?"verde":"rojo") + "\">" +
+      (difAhora>=0?"+$":"-$") + Math.abs(difAhora).toFixed(2) + "</span></span>" +
       (aciertosPred[h] && aciertosPred[h].total >= 20
-        ? "<br>Acierta " + Math.round(aciertosPred[h].ok/aciertosPred[h].total*100) +
-          "% (" + aciertosPred[h].total + ")"
-        : "<br>Aciertos: midiendo…") +
-      "<br><b class=\"" + (sube?"verde":"rojo") + "\" style=\"font-size:20px\">" +
-      (haySenal ? (sube?"SUBE":"BAJA") + " " + pct + "%" : "SIN SEÑAL") + "</b>";
+        ? "<br><span style=\"font-size:16px\">Acierta " +
+          Math.round(aciertosPred[h].ok/aciertosPred[h].total*100) +
+          "% (" + aciertosPred[h].total + ")</span>"
+        : "<br><span style=\"font-size:16px\">Aciertos: midiendo…</span>");
   });
 }
 
