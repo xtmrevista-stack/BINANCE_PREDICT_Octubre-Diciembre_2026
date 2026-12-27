@@ -373,7 +373,8 @@ function dibujar(){
 
 let flujoCompras = 0, libroOrdenes = 0;   // entre -1 y 1
 let historialFlujo = [], preciosFuturos = [], senalFuturos = 0, aceleracionFlujo = 0;
-let aciertosPred = JSON.parse(localStorage.getItem("predAciertos") || "{}");
+let historialLibro = [], cambioLibro = 0, operacionesGrandes = 0;
+let aciertosPred = JSON.parse(localStorage.getItem("predAciertos2") || "{}");
 let pendientesPred = [], ultimoRegistroPred = 0;
 
 async function actualizarFlujoLibro(){
@@ -381,9 +382,13 @@ async function actualizarFlujoLibro(){
     const desde = ahoraBinance() - 10000;
     const ops = (await traer("/aggTrades?symbol=BTCUSDT&limit=1000"))
       .filter(o=>o.T >= desde);
-    let compra = 0, venta = 0;
-    ops.forEach(o=>{ const q = parseFloat(o.q); if(o.m) venta += q; else compra += q; });
+    let compra = 0, venta = 0, compraGrande = 0, ventaGrande = 0;
+    ops.forEach(o=>{ const q = parseFloat(o.q);
+      if(o.m){ venta += q; if(q >= 0.5) ventaGrande += q; }
+      else { compra += q; if(q >= 0.5) compraGrande += q; } });
     if(compra + venta > 0) flujoCompras = (compra - venta)/(compra + venta);
+    operacionesGrandes = (compraGrande + ventaGrande) > 0
+      ? (compraGrande - ventaGrande)/(compraGrande + ventaGrande) : 0;
   }catch(e){}
   try{
     const libro = await traer("/depth?symbol=BTCUSDT&limit=20");
@@ -407,6 +412,10 @@ async function actualizarFlujoLibro(){
   historialFlujo = historialFlujo.filter(x=>ahoraBinance() - x.t <= 30000);
   if(historialFlujo.length > 3)
     aceleracionFlujo = flujoCompras - historialFlujo[0].flujo;
+  historialLibro.push({t:ahoraBinance(), libro:libroOrdenes});
+  historialLibro = historialLibro.filter(x=>ahoraBinance() - x.t <= 30000);
+  if(historialLibro.length > 3)
+    cambioLibro = libroOrdenes - historialLibro[0].libro;
   const el = document.getElementById("predFactores");
   if(el) el.textContent = "Flujo 10s: " + (flujoCompras>=0?"comprando ":"vendiendo ") +
     Math.abs(Math.round(flujoCompras*100)) + "% · Libro: " +
@@ -434,8 +443,11 @@ function pintarPredicciones(){
     sigma = Math.min(0.00025, Math.max(0.000015,
       Math.sqrt(retornos.reduce((a,b)=>a+(b-media)**2,0)/retornos.length)));
   }
-  const velocidadAjustada = velocidad*0.5 +
-    (flujoCompras*0.6 + libroOrdenes*0.4 + aceleracionFlujo*0.8) * sigma * precioActual;
+  // Solo señales que se adelantan, sin copiar la tendencia del precio:
+  // futuros adelantados, aceleración del flujo, cambios en el libro
+  // y operaciones grandes. La velocidad pasada ya no se usa.
+  const senalAnticipada = (aceleracionFlujo*1.2 + cambioLibro*0.8 +
+    operacionesGrandes*0.6) * sigma * precioActual;
   const falta = Math.max(1,(finRonda - ahoraBinance())/1000);
   // Marcador de aciertos: revisar predicciones vencidas
   const ahoraMs = ahoraBinance();
@@ -445,7 +457,7 @@ function pintarPredicciones(){
     a.total++;
     if((precioActual > x.precio) === x.sube && precioActual !== x.precio) a.ok++;
     aciertosPred[x.h] = a;
-    localStorage.setItem("predAciertos", JSON.stringify(aciertosPred));
+    localStorage.setItem("predAciertos2", JSON.stringify(aciertosPred));
     return false;
   });
   const registrar = ahoraMs - ultimoRegistroPred >= 1000;
@@ -454,13 +466,14 @@ function pintarPredicciones(){
     // Precio probable dentro de h segundos: impulso reciente, amortiguado
     // Anticipación: futuros adelantados + reversión hacia el inicial
     const reversion = -(precioActual - precioInicial) * 0.10 * Math.min(1, h/60);
-    let cambio = velocidadAjustada*h*0.5 +
+    let cambio = senalAnticipada*Math.sqrt(h) +
       senalFuturos * Math.min(1, h/30) + reversion;
     // Tope físico: el precio no se mueve más de ~2 volatilidades en h segundos
     const tope = 2 * sigma * precioActual * Math.sqrt(h);
     cambio = Math.max(-tope, Math.min(tope, cambio));
     const proyectado = precioActual + cambio;
-    if(registrar) pendientesPred.push({h, vence:ahoraMs + h*1000,
+    const haySenal = Math.abs(cambio) >= 0.35 * sigma * precioActual * Math.sqrt(h);
+    if(registrar && haySenal) pendientesPred.push({h, vence:ahoraMs + h*1000,
       precio:precioActual, sube:proyectado >= precioActual});
     const difP = proyectado - precioInicial;
     // Probabilidad de que el precio vaya en esa dirección dentro de h segundos
@@ -470,7 +483,8 @@ function pintarPredicciones(){
     const sube = pUp >= 0.5, pct = Math.round((sube?pUp:1-pUp)*100);
     document.getElementById("pred"+h).innerHTML =
       "+" + h + "s<br><b class=\"" + (sube?"verde":"rojo") + "\">" +
-      (sube?"SUBE":"BAJA") + " " + pct + "%</b><br>" + fmt(proyectado) +
+      (haySenal ? (sube?"SUBE":"BAJA") + " " + pct + "%" : "SIN SEÑAL") +
+      "</b><br>" + fmt(proyectado) +
       "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\">" +
       (difP>=0?"+$":"-$") + Math.abs(difP).toFixed(0) + " vs inicial</span>" +
       (aciertosPred[h] && aciertosPred[h].total >= 20
