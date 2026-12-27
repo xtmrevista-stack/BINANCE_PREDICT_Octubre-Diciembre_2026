@@ -476,6 +476,7 @@ function pintarPredicciones(){
     if(registrar && haySenal) pendientesPred.push({h, vence:ahoraMs + h*1000,
       precio:precioActual, sube:proyectado >= precioActual});
     const difP = proyectado - precioInicial;
+    const difAhora = proyectado - precioActual;
     // Probabilidad de que el precio vaya en esa dirección dentro de h segundos
     const z = (cambio/precioActual) / (sigma*Math.sqrt(h));
     let pUp = 0.5*(1 + Math.tanh(z*0.7978845608*(1+0.044715*z*z)));
@@ -487,6 +488,8 @@ function pintarPredicciones(){
       "</b><br>" + fmt(proyectado) +
       "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\">" +
       (difP>=0?"+$":"-$") + Math.abs(difP).toFixed(0) + " vs inicial</span>" +
+      "<br>desde ahora " + (difAhora>=0?"+$":"-$") +
+      Math.abs(difAhora).toFixed(0) +
       (aciertosPred[h] && aciertosPred[h].total >= 20
         ? "<br>acierta " + Math.round(aciertosPred[h].ok/aciertosPred[h].total*100) +
           "% (" + aciertosPred[h].total + ")"
