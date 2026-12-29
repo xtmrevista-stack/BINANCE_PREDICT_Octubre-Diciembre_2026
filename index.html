@@ -818,6 +818,30 @@ async function descargarHora(cual){
             if(!esCruceExcel){ nSoloPrecioExcel++;
             cambiosExcel.push({t:'★' + horaMX(m[0]+60000) + ' -$' + Math.abs(bajo).toFixed(0), arriba:false}); } }
         }
+        // Cruces exactos segundo a segundo, igual que en la pagina
+        if(segundosExcel.length){
+          let ladoS = 0, extremoS = 0; const crucesS = [];
+          for(const k of segundosExcel){
+            if(k[0] < v[0] || k[0] >= v[0]+300000) continue;
+            const d = parseFloat(k[4]) - e;
+            if(ladoS > 0) extremoS = Math.max(extremoS, d);
+            if(ladoS < 0) extremoS = Math.min(extremoS, d);
+            const nuevoS = d >= 5 ? 1 : d <= -5 ? -1 : 0;
+            if(nuevoS && ladoS && nuevoS !== ladoS){
+              crucesS.push({t:horaMX(k[0]) + ' ' + (extremoS>=0?'+$':'-$') +
+                Math.abs(extremoS).toFixed(0) + ' → ' + (d>=0?'+$':'-$') +
+                Math.abs(d).toFixed(0), arriba:d>=0});
+              extremoS = d;
+            }
+            if(nuevoS) ladoS = nuevoS;
+          }
+          if(crucesS.length || nCrucesExcel){
+            const estrellas = cambiosExcel.filter(c=>c.t.includes("★"));
+            nCrucesExcel = crucesS.length;
+            cambiosExcel.length = 0;
+            cambiosExcel.push(...crucesS, ...estrellas);
+          }
+        }
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, res + " " + (dif>=0?"+":"-") + Math.abs(dif).toFixed(2), dif/e*100,
           parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m",
@@ -840,6 +864,19 @@ async function descargarHora(cual){
         minutosExcel = a.concat(b);
       }else{
         minutosExcel = await traer("/klines?symbol=BTCUSDT&interval=1m&limit=130");
+      }
+    }catch(e){}
+    let segundosExcel = [];
+    try{
+      const listaSeg = cual === 2 ? velas.slice(-290) : velas.slice(-25);
+      const desdeSeg = listaSeg[0][0];
+      const hastaSeg = listaSeg[listaSeg.length-1][0] + 300000;
+      const pedidos = [];
+      for(let t = desdeSeg; t < hastaSeg; t += 1000000)
+        pedidos.push("/klines?symbol=BTCUSDT&interval=1s&startTime=" + t + "&limit=1000");
+      for(let i = 0; i < pedidos.length; i += 10){
+        const lote = await Promise.all(pedidos.slice(i, i+10).map(u=>traer(u)));
+        segundosExcel = segundosExcel.concat(lote.flat());
       }
     }catch(e){}
     const cerradas24 = velas.slice(0,-1).slice(-24);
