@@ -36,7 +36,7 @@
   .verde{color:#0a9d6c}.rojo{color:#e5484d}
   .cuenta{color:#e5484d;text-align:right}
   .cuenta .valor{color:#e5484d}
-  canvas{width:100%;height:110px;display:block;margin-top:10px}
+  canvas{width:100%;height:160px;display:block;margin-top:10px}
   .pastillas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;
              margin:8px 0 12px;font-size:clamp(17px,2.6vw,25px);color:#555}
   .pastilla{padding:10px 22px;border-radius:99px;background:#fff}
@@ -72,9 +72,9 @@
   .pred b{font-size:15px}
   .monto input{font-size:34px;border:0;outline:0;width:180px;color:#222;
                font-variant-numeric:tabular-nums;background:transparent}
-  .ganar{color:#0a1f5c;font-weight:800;font-size:clamp(26px,4vw,42px);
+  .ganar{color:#e65100;font-weight:800;font-size:clamp(26px,4vw,42px);
          font-variant-numeric:tabular-nums;text-align:right}
-  .ganancia{color:#0a1f5c;font-size:clamp(16px,2.4vw,23px);text-align:right}
+  .ganancia{color:#e65100;font-size:clamp(16px,2.4vw,23px);text-align:right}
   .cuota{margin-top:16px;color:#6b7280;font-size:17px;line-height:1.6}
   .cuota input{width:84px;font-size:19px;padding:7px 10px;border:1.5px solid #cfd3dc;
                border-radius:10px}
@@ -548,7 +548,7 @@ function pintarPredicciones(){
       (haySenal ? "" : "color:#000;") +
       "font-size:12px;font-weight:700\">" +
       (haySenal ? (sube?"SUBE":"BAJA") + " " + pct + "%" : "SIN SEÑAL") + "</span>" +
-      "<br><b style=\"font-size:21px\">" + fmt(proyectado) + "</b>" +
+      "<br><b style=\"font-size:21px;color:#b8860b\">" + fmt(proyectado) + "</b>" +
       "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\" style=\"font-size:21px;font-weight:800\">" +
       (difP>=0?"+$":"-$") + Math.abs(difP).toFixed(2) + " vs inicial</span>" +
       "<br><span style=\"font-size:16px\">Desde ahora: <span class=\"" +
