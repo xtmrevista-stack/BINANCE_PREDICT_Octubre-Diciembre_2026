@@ -72,9 +72,9 @@
   .pred b{font-size:15px}
   .monto input{font-size:34px;border:0;outline:0;width:180px;color:#222;
                font-variant-numeric:tabular-nums;background:transparent}
-  .ganar{color:#e65100;font-weight:800;font-size:clamp(26px,4vw,42px);
+  .ganar{color:#0a1f5c;font-weight:800;font-size:clamp(26px,4vw,42px);
          font-variant-numeric:tabular-nums;text-align:right}
-  .ganancia{color:#e65100;font-size:clamp(16px,2.4vw,23px);text-align:right}
+  .ganancia{color:#0a1f5c;font-size:clamp(16px,2.4vw,23px);text-align:right}
   .cuota{margin-top:16px;color:#6b7280;font-size:17px;line-height:1.6}
   .cuota input{width:84px;font-size:19px;padding:7px 10px;border:1.5px solid #cfd3dc;
                border-radius:10px}
@@ -189,7 +189,7 @@
   <div class="libro"><span>Libro de órdenes</span><span style="color:#8a919e">espejo público</span></div>
 
   <section class="monto">
-    <div class="fila"><span>Monto de USDT</span><span>Ganar</span></div>
+    <div class="fila"><span>Monto de USDT</span><span style="color:#0a1f5c">Ganar</span></div>
     <div class="fila" style="align-items:start">
       <input id="monto" type="number" min="0" step="0.01" value="1">
       <div>
@@ -346,7 +346,7 @@ function dibujar(){
   const margen = (max-min)*0.18 || 8; min -= margen; max += margen;
   const x = i => izq + i*(W-izq-der)/(datos.length-1);
   const y = p => arr + (max-p)*(H-arr-aba)/(max-min);
-  ctx.font = "24px Arial"; ctx.fillStyle = "#9aa1ad"; ctx.textAlign = "left";
+  ctx.font = "24px Arial"; ctx.fillStyle = "#000"; ctx.textAlign = "left";
   [max-margen, (max+min)/2, min+margen].forEach(p =>
     ctx.fillText(Math.round(p).toLocaleString("en-US"), W-der+18, y(p)+8));
   // Línea Target, precio inicial
@@ -366,7 +366,7 @@ function dibujar(){
   const ultimo = datos[datos.length-1];
   ctx.fillStyle = "#e67e22";
   ctx.beginPath(); ctx.arc(x(datos.length-1), y(ultimo.precio), 8, 0, 7); ctx.fill();
-  ctx.fillStyle = "#9aa1ad"; ctx.font = "23px Arial";
+  ctx.fillStyle = "#000"; ctx.font = "23px Arial";
   [0, Math.floor(datos.length/2), datos.length-1].forEach(i =>
     ctx.fillText(horaMX(datos[i].t, true), x(i)-44, H-10));
 }
@@ -548,7 +548,7 @@ function pintarPredicciones(){
       (haySenal ? "" : "color:#000;") +
       "font-size:12px;font-weight:700\">" +
       (haySenal ? (sube?"SUBE":"BAJA") + " " + pct + "%" : "SIN SEÑAL") + "</span>" +
-      "<br><b style=\"font-size:21px;color:#b8860b\">" + fmt(proyectado) + "</b>" +
+      "<br><b style=\"font-size:21px;color:#f5b301\">" + fmt(proyectado) + "</b>" +
       "<br><span class=\"" + (difP>=0?"verde":"rojo") + "\" style=\"font-size:21px;font-weight:800\">" +
       (difP>=0?"+$":"-$") + Math.abs(difP).toFixed(2) + " vs inicial</span>" +
       "<br><span style=\"font-size:16px\">Desde ahora: <span class=\"" +
