@@ -642,7 +642,7 @@ async function actualizarRonda(){
       const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
       const cruzoDentro = alto > 0 && bajo < 0;
       const esCruce = nuevo && ((lado && nuevo !== lado) || (!lado && cruzoDentro) ||
-        (alto >= 5 && bajo <= -5));
+        (alto >= 3 && bajo <= -3));
       if(esCruce){ nCruces++;
         const extremo = nuevo>0 ? bajo : alto;
         cambios.push('<b>' + horaMX(m[0]+60000) + ' <span class="' + (extremo>=0?'verde':'rojo') + '">' + (extremo>=0?'+$':'-$') + Math.abs(extremo).toFixed(0) + '</span> → <span class="' + (nuevo>0?'verde':'rojo') + '">' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0) + '</span></b>'); }
@@ -662,7 +662,7 @@ async function actualizarRonda(){
         const d = parseFloat(k[4]) - e;
         if(ladoS > 0) extremoS = Math.max(extremoS, d);
         if(ladoS < 0) extremoS = Math.min(extremoS, d);
-        const nuevoS = d >= 5 ? 1 : d <= -5 ? -1 : 0;
+        const nuevoS = d >= 3 ? 1 : d <= -3 ? -1 : 0;
         if(nuevoS && ladoS && nuevoS !== ladoS){
           crucesS.push('<b>' + horaMX(k[0]) + ' <span class="' +
             (extremoS>=0?'verde':'rojo') + '">' + (extremoS>=0?'+$':'-$') +
@@ -808,7 +808,7 @@ async function descargarHora(cual){
           const nuevo = cierre > 0 ? 1 : cierre < 0 ? -1 : 0;
           const cruzoDentro = alto > 0 && bajo < 0;
           const esCruceExcel = nuevo && ((ladoExcel && nuevo !== ladoExcel) || (!ladoExcel && cruzoDentro) ||
-            (alto >= 5 && bajo <= -5));
+            (alto >= 3 && bajo <= -3));
           if(esCruceExcel){ nCrucesExcel++;
             const extremoExcel = nuevo>0 ? bajo : alto;
             cambiosExcel.push({t:horaMX(m[0]+60000) + ' ' + (extremoExcel>=0?'+$':'-$') + Math.abs(extremoExcel).toFixed(0) + ' → ' + (cierre>=0?'+$':'-$') + Math.abs(cierre).toFixed(0), arriba:cierre>=0}); }
@@ -828,7 +828,7 @@ async function descargarHora(cual){
             const d = parseFloat(k[4]) - e;
             if(ladoS > 0) extremoS = Math.max(extremoS, d);
             if(ladoS < 0) extremoS = Math.min(extremoS, d);
-            const nuevoS = d >= 5 ? 1 : d <= -5 ? -1 : 0;
+            const nuevoS = d >= 3 ? 1 : d <= -3 ? -1 : 0;
             if(nuevoS && ladoS && nuevoS !== ladoS){
               crucesS.push({t:horaMX(k[0]) + ' ' + (extremoS>=0?'+$':'-$') +
                 Math.abs(extremoS).toFixed(0) + ' → ' + (d>=0?'+$':'-$') +
