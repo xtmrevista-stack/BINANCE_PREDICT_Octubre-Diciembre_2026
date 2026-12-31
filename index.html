@@ -782,7 +782,7 @@ async function descargarHora(cual){
     const hoja = (lista, titulo) => {
       const filas = [[titulo],
         ["N","Fecha","Hora inicio","Hora fin","Precio entrada","Precio salida",
-         "RESULTADO/DIFERENCIA","Variacion %","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos cambio"]];
+         "RESULTADO/DIFERENCIA","Variacion %","Maximo","Minimo","Volumen BTC","Fuente","Oscilacion","Momento cruce","Cambios tendencia","Minutos cambio","Entropico 10s","15s","20s","25s","30s","35s","Segundo exacto entropico","Detalle entropico"]];
       let subio = 0, bajo = 0;
       lista.forEach((v,i) => {
         const e = parseFloat(v[1]), sal = parseFloat(v[4]), dif = sal-e;
@@ -800,6 +800,7 @@ async function descargarHora(cual){
             if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]+60000); break; }
           }
         }
+        let entropico = null;
         let ladoExcel = 0; const cambiosExcel = []; let fArriba = 0, fAbajo = 0; let nCrucesExcel = 0, nSoloPrecioExcel = 0;
         for(const m of minutosExcel){
           if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
@@ -837,6 +838,35 @@ async function descargarHora(cual){
             }
             if(nuevoS) ladoS = nuevoS;
           }
+          // Fenomeno entropico: cruce o volteo en los ultimos 35 segundos
+          const segRonda = segundosExcel.filter(k=>k[0]>=v[0] && k[0]<v[0]+300000);
+          if(segRonda.length){
+            const corte35 = v[0]+265000;
+            let ladoE=0, ultimoCruceE=null;
+            for(const k of segRonda){
+              const d=parseFloat(k[4])-e;
+              const nuevoE=d>=3?1:d<=-3?-1:0;
+              if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) ultimoCruceE={t:k[0],d:d};
+              if(nuevoE) ladoE=nuevoE;
+            }
+            let volteoE=null;
+            for(let i=0;i<segRonda.length-1;i++){
+              const k=segRonda[i], d=parseFloat(k[4])-e;
+              const dSig=parseFloat(segRonda[i+1][4])-e;
+              if(k[0]>=corte35 && dif!==0 && (d>0)!==(dif>0) && (dSig>0)===(dif>0)) volteoE=segRonda[i+1][0];
+            }
+            const cand=[];
+            if(ultimoCruceE) cand.push({t:ultimoCruceE.t,tipo:"cruce",d:ultimoCruceE.d});
+            if(volteoE) cand.push({t:volteoE,tipo:"volteo",d:null});
+            if(cand.length){
+              const ev=cand.reduce((a,b)=>a.t>b.t?a:b);
+              const faltaban=300-Math.floor((ev.t-v[0])/1000);
+              const antes35=segRonda.filter(k=>k[0]<corte35);
+              const iba35=antes35.length?parseFloat(antes35[antes35.length-1][4])-e:0;
+              entropico={faltaban:faltaban, hora:new Date(ev.t).toLocaleTimeString("es-MX",{timeZone:"America/Mexico_City",hour12:false}),
+                detalle:"A falta de 35s iba "+(iba35>=0?"+":"")+iba35.toFixed(2)+"; cerro "+(dif>=0?"+":"")+dif.toFixed(2)+"; "+ev.tipo+" faltando "+faltaban+"s"};
+            }
+          }
           if(crucesS.length || nCrucesExcel){
             const estrellas = cambiosExcel.filter(c=>c.t.includes("★"));
             nCrucesExcel = crucesS.length;
@@ -847,7 +877,15 @@ async function descargarHora(cual){
         filas.push([i+1, new Date(v[0]).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"}),
           horaMX(v[0]), horaMX(v[0]+300000), e, sal, res + " " + (dif>=0?"+":"-") + Math.abs(dif).toFixed(2), dif/e*100,
           parseFloat(v[2]), parseFloat(v[3]), parseFloat(v[5]), "Binance Spot BTCUSDT 5m",
-          nivel ? "±" + nivel : "", momento, {cruces:nCrucesExcel, soloPrecio:nSoloPrecioExcel}, cambiosExcel]);
+          nivel ? "±" + nivel : "", momento, {cruces:nCrucesExcel, soloPrecio:nSoloPrecioExcel}, cambiosExcel,
+          entropico && entropico.faltaban<=10 ? "⭐" : "",
+          entropico && entropico.faltaban>10 && entropico.faltaban<=15 ? "⭐" : "",
+          entropico && entropico.faltaban>15 && entropico.faltaban<=20 ? "⭐" : "",
+          entropico && entropico.faltaban>20 && entropico.faltaban<=25 ? "⭐" : "",
+          entropico && entropico.faltaban>25 && entropico.faltaban<=30 ? "⭐" : "",
+          entropico && entropico.faltaban>30 && entropico.faltaban<=35 ? "⭐" : "",
+          entropico ? "faltaban " + entropico.faltaban + "s (" + entropico.hora + ")" : "",
+          entropico ? entropico.detalle : ""]);
       });
       if(lista.length){
         const primera = parseFloat(lista[0][1]), ultima = parseFloat(lista[lista.length-1][4]);
@@ -907,7 +945,8 @@ async function descargarHora(cual){
             partes.push({text:x.t, font:{bold:true, color:{argb:x.arriba ? "FF0A8F4D" : "FFD93025"}}}); });
           celda.value = partes.length ? {richText:partes} : "";
         }else celda.value = valor;
-        celda.fill = {type:"pattern", pattern:"solid", fgColor:{argb:fondo}};
+        const esEntropico = i>=2 && fila.slice(16,22).includes("⭐");
+        celda.fill = {type:"pattern", pattern:"solid", fgColor:{argb:esEntropico ? "FFFFE14D" : fondo}};
         if(i >= 2 && [6,7].includes(j)){
           const subioFila = String(fila[6]).startsWith("SUBIO");
           const bajoFila = String(fila[6]).startsWith("BAJO");
@@ -917,7 +956,7 @@ async function descargarHora(cual){
         if(i >= 2 && j === 5) celda.font = {color:{argb:"FFE65100"}};
       });
     });
-    ws.columns = [6,12,11,11,14,14,20,13,12,12,13,22,11,13,16,60].map(w=>({width:w}));
+    ws.columns = [6,12,11,11,14,14,20,13,12,12,13,22,11,13,16,60,13,7,7,7,7,7,24,62].map(w=>({width:w}));
     const fecha = new Date(desde).toLocaleDateString("en-CA",{timeZone:"America/Mexico_City"});
     const datos = await libro.xlsx.writeBuffer();
     const enlace = document.createElement("a");
