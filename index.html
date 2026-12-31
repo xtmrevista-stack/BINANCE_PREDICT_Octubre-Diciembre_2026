@@ -634,6 +634,7 @@ async function actualizarRonda(){
         if(Math.min(alto-e, e-bajo) >= nivel){ momento = horaMX(m[0]+60000); break; }
       }
     }
+    let entropicoPagina = null;
     let lado = 0; const cambios = []; let fuerteArriba = 0, fuerteAbajo = 0; let nCruces = 0, nSoloPrecio = 0;
     for(const m of minutos){
       if(m[0] < v[0] || m[0] >= v[0]+300000) continue;
@@ -673,6 +674,25 @@ async function actualizarRonda(){
         }
         if(nuevoS) ladoS = nuevoS;
       }
+      // Fenomeno entropico en vivo: cruce o volteo en los ultimos 35s, solo rondas cerradas
+      if(idx < cerradas.length-1){
+        const segR = segundosHist.filter(k=>k[0]>=v[0] && k[0]<v[0]+300000);
+        const corte35 = v[0]+265000;
+        let ladoE=0, cruceE=null;
+        for(const k of segR){
+          const d=parseFloat(k[4])-e;
+          const nuevoE=d>=3?1:d<=-3?-1:0;
+          if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) cruceE=k[0];
+          if(nuevoE) ladoE=nuevoE;
+        }
+        let volteoE=null;
+        for(let i=0;i<segR.length-1;i++){
+          const d=parseFloat(segR[i][4])-e, dSig=parseFloat(segR[i+1][4])-e;
+          if(segR[i][0]>=corte35 && dif!==0 && (d>0)!==(dif>0) && (dSig>0)===(dif>0)) volteoE=segR[i+1][0];
+        }
+        const tEv=Math.max(cruceE||0, volteoE||0);
+        if(tEv) entropicoPagina = 300-Math.floor((tEv-v[0])/1000);
+      }
       if(crucesS.length || nCruces){
         const estrellas = cambios.filter(c=>c.includes("★"));
         nCruces = crucesS.length;
@@ -681,7 +701,7 @@ async function actualizarRonda(){
       }
     }
     return `<tr${idx===cerradas.length-1?' class="en-vivo"':""}><td>${horaMX(v[0])} – ${horaMX(v[6]+1)}</td><td style="color:#0047cc">${fmt(e)}</td>
-      <td style="color:#e65100">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'} ${dif>=0?'+':'−'}${Math.abs(dif).toFixed(2)}${idx===cerradas.length-1?' · en curso':''}</b></td><td>${cambios.length ? (nCruces ? '⚠️ <span style="color:#1f6fd6" title="Cruces de precio">[' + nCruces + ']</span>' : '') + (nSoloPrecio ? '<span style="color:#000" title="Cambios de un solo lado, con estrella">[' + nSoloPrecio + ']</span>' : '') + ' ' + cambios.join(', ') : '—'}</td></tr>` +
+      <td style="color:#e65100">${fmt(s)}</td><td class="${ok?'verde':'rojo'}"><b>${ok?'SUBIO':'BAJO'} ${dif>=0?'+':'−'}${Math.abs(dif).toFixed(2)}${idx===cerradas.length-1?' · en curso':''}</b>${entropicoPagina ? ' <span style="color:#000" title="Fenomeno entropico: cruce o volteo faltando ' + entropicoPagina + ' segundos">★-' + entropicoPagina + 's</span>' : ''}</td><td>${cambios.length ? (nCruces ? '⚠️ <span style="color:#1f6fd6" title="Cruces de precio">[' + nCruces + ']</span>' : '') + (nSoloPrecio ? '<span style="color:#000" title="Cambios de un solo lado, con estrella">[' + nSoloPrecio + ']</span>' : '') + ' ' + cambios.join(', ') : '—'}</td></tr>` +
       (idx===11 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-azul" data-hora="0">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[0][0])} a ${horaMX(cerradas[0][0]+3600000)}</button></td></tr>` : "") +
       (idx===23 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-naranja" data-hora="1">⬇ Descargar Excel de esta hora · ${horaMX(cerradas[12][0])} a ${horaMX(cerradas[12][0]+3600000)}</button></td></tr>` : "") +
       (idx===24 ? `<tr class="boton-excel"><td colspan="5"><button class="excel-hora excel-negro" data-hora="2">⬇ Descargar Excel últimas 24 horas · ${new Date(v[0]-86700000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]-86700000)} a ${new Date(v[0]+300000).toLocaleDateString("es-MX",{timeZone:"America/Mexico_City"})} ${horaMX(v[0]+300000)}</button></td></tr>` : "");
