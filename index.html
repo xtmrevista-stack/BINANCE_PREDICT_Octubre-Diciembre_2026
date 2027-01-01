@@ -685,12 +685,7 @@ async function actualizarRonda(){
           if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) cruceE=k[0];
           if(nuevoE) ladoE=nuevoE;
         }
-        let volteoE=null;
-        for(let i=0;i<segR.length-1;i++){
-          const d=parseFloat(segR[i][4])-e, dSig=parseFloat(segR[i+1][4])-e;
-          if(segR[i][0]>=corte35 && dif!==0 && (d>0)!==(dif>0) && (dSig>0)===(dif>0)) volteoE=segR[i+1][0];
-        }
-        const tEv=Math.max(cruceE||0, volteoE||0);
+        const tEv=cruceE||0;
         if(tEv) entropicoPagina = 300-Math.floor((tEv-v[0])/1000);
       }
       if(crucesS.length || nCruces){
@@ -858,7 +853,7 @@ async function descargarHora(cual){
             }
             if(nuevoS) ladoS = nuevoS;
           }
-          // Fenomeno entropico: cruce o volteo en los ultimos 35 segundos
+          // Fenomeno entropico: cruce UP/DOWN en los ultimos 35 segundos
           const segRonda = segundosExcel.filter(k=>k[0]>=v[0] && k[0]<v[0]+300000);
           if(segRonda.length){
             const corte35 = v[0]+265000;
@@ -869,15 +864,8 @@ async function descargarHora(cual){
               if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) ultimoCruceE={t:k[0],d:d};
               if(nuevoE) ladoE=nuevoE;
             }
-            let volteoE=null;
-            for(let i=0;i<segRonda.length-1;i++){
-              const k=segRonda[i], d=parseFloat(k[4])-e;
-              const dSig=parseFloat(segRonda[i+1][4])-e;
-              if(k[0]>=corte35 && dif!==0 && (d>0)!==(dif>0) && (dSig>0)===(dif>0)) volteoE=segRonda[i+1][0];
-            }
             const cand=[];
             if(ultimoCruceE) cand.push({t:ultimoCruceE.t,tipo:"cruce",d:ultimoCruceE.d});
-            if(volteoE) cand.push({t:volteoE,tipo:"volteo",d:null});
             if(cand.length){
               const ev=cand.reduce((a,b)=>a.t>b.t?a:b);
               const faltaban=300-Math.floor((ev.t-v[0])/1000);
