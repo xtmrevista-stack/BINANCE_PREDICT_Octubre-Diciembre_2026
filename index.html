@@ -681,7 +681,7 @@ async function actualizarRonda(){
         let ladoE=0, cruceE=null;
         for(const k of segR){
           const d=parseFloat(k[4])-e;
-          const nuevoE=d>=3?1:d<=-3?-1:0;
+          const nuevoE=d>=1?1:d<=-1?-1:0;
           if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) cruceE=k[0];
           if(nuevoE) ladoE=nuevoE;
         }
@@ -860,7 +860,7 @@ async function descargarHora(cual){
             let ladoE=0, ultimoCruceE=null;
             for(const k of segRonda){
               const d=parseFloat(k[4])-e;
-              const nuevoE=d>=3?1:d<=-3?-1:0;
+              const nuevoE=d>=1?1:d<=-1?-1:0;
               if(nuevoE && ladoE && nuevoE!==ladoE && k[0]>=corte35) ultimoCruceE={t:k[0],d:d};
               if(nuevoE) ladoE=nuevoE;
             }
